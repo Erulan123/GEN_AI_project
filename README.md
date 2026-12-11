@@ -158,6 +158,60 @@ full fine-tune, and the change in the error each rule targets:
 Details: [docs/postprocess_changes.md](docs/postprocess_changes.md) and
 [outputs/postprocess/rule_check.md](outputs/postprocess/rule_check.md).
 
+**Four more rules (11 Dec), tuned the same way on N20EMv2 valid, each checked alone on the test sets.** Change in
+COnP F1 against the full fine-tune, with a paired Wilcoxon test over the recordings (Holm-corrected, * = p < 0.05):
+
+| Rule (error it targets) | 1. N20EMv2 | 2. CSD English | 3. CSD Korean | 4. TONAS | Opencpop | ISMIR2014 |
+|---|---|---|---|---|---|---|
+| Delete notes < 50 ms (fake notes), no audio needed | +0.004* | +0.002* | +0.001* | +0.001* | +0.001 | +0.004* |
+| Delete notes < 50 ms or less than half voiced (pYIN) | +0.004* | +0.003* | +0.002* | −0.004 | +0.001 | +0.004* |
+| pYIN pitch check (wrong pitch) | −0.002 | −0.003 | +0.001* | −0.032* | −0.002 | +0.008 |
+| Merge same-pitch neighbours (split notes) | −0.001 | −0.007* | −0.006* | −0.023* | −0.007* | −0.004 |
+| Count the other instruments' notes as singing (missed notes) | 0.000 | −0.000 | −0.004 | −0.000 | 0.000 | −0.005 |
+
+- **Deleting very short notes is the only rule that helps**, and it needs no audio. But it mostly turns short
+  wrong-pitch notes into missed ones (on N20EMv2: wrong pitch −43, missed +50), so the user's work barely changes
+  (−0.04 to −0.31 edits per minute, see below). It is off by default; switch it on with `--delete --delete-voiced 0`.
+- **The pYIN check** helps on valid (0.7352 → 0.7374) but not on the test sets: the model's pitch is more often right
+  than pYIN's on every test set ([pitch_agreement.md](outputs/postprocess/pitch_agreement.md)), and on TONAS pYIN
+  jumps an octave.
+- **The merge rule** creates far more merged notes than it fixes split ones: the model separates real repeated notes
+  by gaps of a few ms.
+- **Counting the other instruments as singing** adds fake notes (up to +235) and finds almost no missed note, like
+  `--constrain`.
+
+Tables: [rule_check_extra.md](outputs/postprocess/rule_check_extra.md),
+[rule_significance.md](outputs/postprocess/rule_significance.md) and
+[tuning_valid_extra.csv](outputs/postprocess/tuning_valid_extra.csv).
+
+### Corrections a user needs per minute of audio
+
+`06_score.py` also counts the edits a user needs in a piano roll to fix the transcription (one edit = one mouse
+action: wrong pitch, start off, missed, extra, merged per sung note = 1; a note split in n pieces = n), per minute of
+audio (`edits_per_minute`, and `edits_per_minute_with_lengths`, which adds one edit per note whose end is off):
+
+| System | 1. N20EMv2 | 2. CSD English | 3. CSD Korean | 4. TONAS | Opencpop | ISMIR2014 |
+|---|---|---|---|---|---|---|
+| Basic Pitch | 97.0 | 95.0 | 73.5 | 190.9 | 80.9 | 99.0 |
+| Baseline | 29.3 | 36.4 | 25.8 | 132.9 | 53.5 | 44.3 |
+| Decoder only | 21.8 | 31.9 | **24.6** | 127.8 | **47.4** | 35.7 |
+| Full fine-tune | **18.9** | **26.9** | 27.7 | **123.9** | 49.5 | **32.8** |
+
+The full fine-tune saves the user about 10 edits per minute on N20EMv2 and CSD English, and 11 on ISMIR2014. With the
+note lengths counted, the gain is larger (N20EMv2: 54.2 → 22.2). On CSD Korean it needs 2 more edits per minute than
+the baseline (forgetting). All systems, with 95% intervals: [edits_per_minute.md](outputs/final/edits_per_minute.md),
+figure 27.
+
+### Errors at the borders of the 2-second pieces
+
+YourMT3+ transcribes 2.048 s pieces one at a time. `tools/piece_borders.py` checks whether errors pile up at the
+borders. **Note starts are not off more often near a border**, but **a sung note that starts less than 50 ms before a
+border is missed 24–27% of the time** (all models), against 3% for notes inside one piece: the note is barely in the
+first piece, and already sounding at the start of the next. Notes that start less than 100 ms before a border cause
+about 22% of all missed notes beyond the usual rate (full fine-tune: from 11% on TONAS to 45% on CSD English).
+Overlapping the pieces would be the fix. Tables: [piece_borders.md](outputs/error_analysis/piece_borders.md),
+figure 26.
+
 All the numbers and figures, and where they come from, are in
 [notebooks/05_final_results.ipynb](notebooks/05_final_results.ipynb). For singing-only decoding, ISMIR2014, Basic
 Pitch and the statistics, see [notebooks/06_improvements.ipynb](notebooks/06_improvements.ipynb). Details for each
@@ -198,7 +252,9 @@ dataset entries at the end of its `data_presets.py`. Everything else is in our o
 | Shared paths and helpers (one place for test sets, singing programs, CSV and label reading, seeds) | `00_common.py` | no copied code between scripts |
 | Grouped runs with retry and resume; profiling of encoder vs decoding loop; weight upload/download | `tools/run_experiments.py`, `tools/profile_decoding.py`, `tools/upload_weights.py`, `tools/download_weights.py` | reproducible runs, published weights |
 | Synthesized MIDI next to the singing | `tools/make_audio_examples.py` | to hear the results |
-| Post-processing with the singing audio: split rule and onset snapping, tuned on N20EMv2 valid, both off by default (negative results) | `12_postprocess.py`, `tools/tune_postprocess.py`, checked by `tests/test_postprocess.py` | can rules on the audio fix merged notes and late starts? |
+| Post-processing with the singing audio: split rule, onset snapping, delete rule, merge rule, pYIN pitch check, other instruments as singing; tuned on N20EMv2 valid, all off by default | `12_postprocess.py`, `tools/tune_postprocess.py`, checked by `tests/test_postprocess.py` | can rules on the audio fix each error type? |
+| "Edits per minute of audio": the corrections a user needs to fix a transcription by hand | `06_score.py`, `tools/edits_summary.py`, checked by `tests/test_scoring.py` | one number for the project goal |
+| Errors at the 2.048 s piece borders; listening clips around chosen notes | `tools/piece_borders.py`, `tools/listening_clips.py`, `tools/error_figures.py` | is cutting the audio a cause of errors? |
 
 The code was written with help from Claude Code (Anthropic); the git history shows who changed what.
 
@@ -330,6 +386,11 @@ it's tried once more, if it's already scored it's skipped, and the progress goes
 .venv/Scripts/python.exe scripts/11_statistics.py                           # confidence intervals and tests
 .venv/Scripts/python.exe tools/tune_postprocess.py --tune                   # post-processing thresholds on N20EMv2 valid
 .venv/Scripts/python.exe tools/tune_postprocess.py --check                  # each rule alone on every test set
+.venv/Scripts/python.exe tools/tune_postprocess.py --tune-extra --check-extra --pitch-agreement   # the 11 Dec rules
+.venv/Scripts/python.exe tools/edits_summary.py                             # edits per minute, rule tests
+.venv/Scripts/python.exe tools/piece_borders.py                             # errors at the 2.048 s piece borders
+.venv/Scripts/python.exe tools/error_figures.py                             # figures 26 and 27
+.venv/Scripts/python.exe tools/listening_clips.py                           # clips to listen to → outputs/listening/
 ```
 Add `--dry-run` to see the list of runs in a group.
 
@@ -391,12 +452,16 @@ line of every script says what it does.
     │   ├── 09_unmerged_lora.py        05 with the LoRA adapters kept separate
     │   ├── 10_basic_pitch.py          Basic Pitch, an outside baseline (.venv-basicpitch) → outputs/basic_pitch/
     │   ├── 11_statistics.py           confidence intervals and paired tests              → outputs/final/*.csv
-    │   ├── 12_postprocess.py          split rule and onset snapping (off by default)     → outputs/<run>_post/
+    │   ├── 12_postprocess.py          rules on the singing audio (all off by default)    → outputs/<run>_post/
     │   └── tests/                     pytest: scoring, labels, LoRA, helpers, statistics, splits, decoding, smoke test
     ├── tools/
     │   ├── run_experiments.py         groups of runs (05/10 + 06), with retry and resume
     │   ├── profile_decoding.py        time and memory of encoder vs decoding loop        → outputs/decoding/profile.csv
     │   ├── tune_postprocess.py        tunes 12 on valid, checks each rule on the test sets → outputs/postprocess/
+    │   ├── edits_summary.py           edits per minute of audio, tests of the rules      → outputs/final/, outputs/postprocess/
+    │   ├── piece_borders.py           errors at the 2.048 s piece borders                → outputs/error_analysis/
+    │   ├── error_figures.py           figures 26 and 27                                  → outputs/final/figures/
+    │   ├── listening_clips.py         clips around chosen notes, with midi (not in git)  → outputs/listening/
     │   ├── count_programs.py          which instruments the models wrote
     │   ├── published_transcriptions.py  the 3 published ISMIR2014 systems, for 06       → outputs/published/
     │   ├── upload_weights.py, download_weights.py   our models on the Hugging Face Hub

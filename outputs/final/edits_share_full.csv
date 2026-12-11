@@ -1,0 +1,7 @@
+run,test_set,edits,length_edits,wrong_pitch_share,octave_error_share,onset_off_share,merged_share,missed_share,extra_share,split_share
+full,n20emv2_test,1301,226,0.443,0.002,0.127,0.206,0.098,0.03,0.095
+full,csd_test2,741,311,0.104,0.0,0.518,0.224,0.077,0.004,0.073
+full,csd_test3,4090,2157,0.057,0.0,0.594,0.202,0.101,0.004,0.041
+full,tonas_test,2547,110,0.126,0.001,0.066,0.634,0.141,0.003,0.03
+full,opencpop_test,799,306,0.039,0.004,0.483,0.35,0.05,0.004,0.07
+full,ismir2014_test,631,259,0.463,0.0,0.228,0.132,0.081,0.017,0.079

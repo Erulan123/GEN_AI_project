@@ -1,4 +1,12 @@
-"""corrects a run's notes with rules that look at the singing audio (split rule, onset snapping) and saves new midi files
+"""corrects a run's notes with rules that look at the singing audio and saves new midi files
+
+The rules, in the order they run, each with an on/off switch:
+- other programs: also read the notes the model wrote on another instrument than singing;
+- delete: remove fake notes (very short, very quiet, or without a pYIN pitch);
+- merge: join two neighbouring notes of the same pitch with a short gap (one sung note written in two pieces);
+- split: cut a note at a strong onset, a loudness dip or a lasting pitch move (two sung notes written as one);
+- pitch fix: give a note the pYIN pitch when the two disagree (the pYIN check);
+- snap: move each note start to the strongest onset-strength peak nearby.
 
 It reads outputs/<run>/<test set>/midi/, and writes outputs/<run>_post/<test set>/midi/ with the same file names,
 so `06_score.py --run <run>_post` scores the result without changes. The pYIN pitch curve, the onset-strength curve
@@ -46,9 +54,25 @@ class Settings:
     Onset snapping is off: the strongest onset-strength peak falls about 26 ms after the labelled onset and is
     scattered (35% within 25 ms, against 86% for the model's own onsets), so moving onsets to it makes them worse.
     The loudness-dip and pitch cues of the split rule are off: on their own they cut more good notes than they
-    fix merged ones (the pitch cue raised the split errors from 103 to between 115 and 820)."""
+    fix merged ones (the pitch cue raised the split errors from 103 to between 115 and 820).
+
+    The rules added on 11 Dec were tuned the same way, each alone (tools/tune_postprocess.py --tune-extra, table in
+    outputs/postprocess/tuning_valid_extra.csv), and checked on the test sets (--check-extra). All are off:
+    - other programs: changes nothing on valid; on the test sets it mostly adds fake notes (up to +235).
+    - delete: COnP 0.7368 on valid (notes < 50 ms, or less than half voiced); on the test sets COnP goes up on 5 of 6,
+      but missed notes go up on all 6 (short wrong-pitch notes become missed ones). With the length test alone
+      (--delete --delete-voiced 0) it needs no audio and COnP goes up on all 6. Left off for the team to decide.
+    - merge: lowers COnP at every value on valid (best 0.7322: gap 10 ms, only without a new attack), and creates
+      far more merged notes than it fixes split ones.
+    - pitch fix (pYIN check): COnP 0.7374 on valid (override at 1 semitone or more, tuning taken out), but on the test
+      sets it helps on CSD Korean and ISMIR2014 only, and creates octave errors on TONAS (COnP -0.032)."""
     split: bool = False
     snap: bool = False
+    other_programs: bool = False
+    other_overlap: bool = False
+    delete: bool = False
+    merge: bool = False
+    pitch_fix: bool = False
     split_onset: bool = True
     split_dip: bool = False
     split_pitch: bool = False
@@ -61,6 +85,14 @@ class Settings:
     snap_window: float = 0.03
     snap_threshold: float = 4.0
     min_note: float = 0.03
+    delete_short: float = 0.05
+    delete_quiet_db: float = 0.0
+    delete_voiced: float = 0.5
+    merge_gap: float = 0.01
+    merge_onset: float = 2.0
+    pitch_fix_min: float = 1.0
+    pitch_fix_voiced: float = 0.5
+    pitch_fix_tuning: bool = True
 
 
 @dataclass
@@ -116,14 +148,24 @@ def load_features(audio_path: Path, cache: Path, recompute: bool = False) -> tup
     return features, False
 
 
-def read_midi_notes(path: Path) -> tuple[np.ndarray, int]:
-    """the singing notes, and the file's ticks per beat, so the new file can keep the same time grid"""
+def read_midi_notes(path: Path, other_programs: bool = False, other_overlap: bool = False) -> tuple[np.ndarray, int, int]:
+    """the singing notes, the file's ticks per beat (so the new file can keep the same time grid), and how many notes
+    written on other instruments were added. With other_programs, the notes of every other instrument (drums aside)
+    count as singing too; without other_overlap, only those that overlap no note already kept, longest first,
+    so a chord written on the piano adds one note and not three."""
     midi = pretty_midi.PrettyMIDI(str(path))
-    notes = common.clean_notes([[note.start, note.end, note.pitch]
-                                for instrument in midi.instruments
-                                if not instrument.is_drum and instrument.program in common.SINGING_PROGRAMS
-                                for note in instrument.notes])
-    return notes, midi.resolution
+    singing = [[note.start, note.end, note.pitch] for instrument in midi.instruments
+               if not instrument.is_drum and instrument.program in common.SINGING_PROGRAMS for note in instrument.notes]
+    added = 0
+    if other_programs:
+        others = sorted(([note.start, note.end, note.pitch] for instrument in midi.instruments
+                         if not instrument.is_drum and instrument.program not in common.SINGING_PROGRAMS
+                         for note in instrument.notes), key=lambda note: note[0] - note[1])
+        for note in others:
+            if other_overlap or not any(min(note[1], kept[1]) > max(note[0], kept[0]) for kept in singing):
+                singing.append(note)
+                added += 1
+    return common.clean_notes(singing), midi.resolution, added
 
 
 def write_midi_notes(notes: np.ndarray, path: Path, resolution: int = 480) -> None:
@@ -142,6 +184,7 @@ def write_midi_notes(notes: np.ndarray, path: Path, resolution: int = 480) -> No
 # for a loudness dip, where the quiet stretch becomes a gap between the two notes.
 
 REASONS = ["dip", "onset", "pitch"]
+RULES = ["other_programs", "delete", "merge", "split", "pitch_fix", "snap"]
 
 
 def onset_cuts(features: Features, start: int, end: int, settings: Settings) -> list[tuple]:
@@ -254,6 +297,93 @@ def split_rule(notes: np.ndarray, features: Features, settings: Settings) -> tup
     return common.clean_notes(out), total
 
 
+# delete rule: remove notes that are very short, very quiet, or that pYIN hears no pitch in (fake notes).
+# Each test is off when its threshold is 0.
+
+def delete_rule(notes: np.ndarray, features: Features, settings: Settings) -> tuple[np.ndarray, int]:
+    keep = []
+    for onset, offset, _ in notes:
+        a, b = features.frame(onset), max(features.frame(onset) + 1, features.frame(offset))
+        short = settings.delete_short > 0 and offset - onset < settings.delete_short
+        loud = features.loudness[a:b]
+        quiet = settings.delete_quiet_db > 0 and len(loud) and np.median(loud) < -settings.delete_quiet_db
+        f0 = features.f0[a:b]
+        unvoiced = settings.delete_voiced > 0 and len(f0) and np.mean(~np.isnan(f0)) < settings.delete_voiced
+        keep.append(not (short or quiet or unvoiced))
+    keep = np.array(keep, dtype=bool)
+    return notes[keep] if len(notes) else notes, int((~keep).sum())
+
+
+# merge rule: join a note with the next one when they have the same pitch and the gap between them is short
+# (one sung note written in two pieces). With merge_onset > 0, only when there is no new attack at the join:
+# real repeated notes are sung with a new attack.
+
+def attack_at(features: Features, seconds: float) -> float:
+    """the strongest onset strength from 30 ms before to 60 ms after a time (the peaks come ~26 ms late)"""
+    a, b = features.frame(seconds - 0.03), features.frame(seconds + 0.06) + 1
+    return float(features.onset[a:b].max()) if b > a else 0.0
+
+
+def merge_rule(notes: np.ndarray, features: Features, settings: Settings) -> tuple[np.ndarray, int]:
+    if len(notes) < 2:
+        return notes, 0
+    out, joined = [list(notes[0])], 0
+    for onset, offset, pitch in notes[1:]:
+        last = out[-1]
+        gap = onset - last[1]
+        if (pitch == last[2] and -0.01 <= gap <= settings.merge_gap
+                and (settings.merge_onset <= 0 or attack_at(features, onset) < settings.merge_onset)):
+            last[1] = max(last[1], offset)
+            joined += 1
+        else:
+            out.append([onset, offset, pitch])
+    return common.clean_notes(out), joined
+
+
+# pitch fix (the pYIN check): when the median pYIN pitch over the middle of a note disagrees with the note's pitch by
+# pitch_fix_min semitones or more, the note takes the pYIN pitch. The recording's tuning (how far the singer sits
+# from the 440 Hz grid on average) is taken out first, so a singer who is 40 cents sharp doesn't round up.
+
+TRIM = 0.2
+
+
+def tuning_of(features: Features) -> float:
+    """the average distance of the sung pitch from the nearest semitone, in semitones (-0.5 to 0.5), as a circular
+    mean so that +0.49 and -0.49 count as close"""
+    f0 = features.f0[~np.isnan(features.f0)]
+    if not len(f0):
+        return 0.0
+    angle = 2 * np.pi * (f0 - np.round(f0))
+    return float(np.arctan2(np.sin(angle).mean(), np.cos(angle).mean()) / (2 * np.pi))
+
+
+def sung_pitch(features: Features, onset: float, offset: float, min_voiced: float) -> float:
+    """the median pYIN pitch over the middle of a note (TRIM cut at each end, for scoops and releases),
+    nan when less than min_voiced of those frames have a pitch"""
+    length = offset - onset
+    a, b = features.frame(onset + TRIM * length), features.frame(offset - TRIM * length)
+    f0 = features.f0[a:max(b, a + 1)]
+    voiced = f0[~np.isnan(f0)]
+    if not len(f0) or len(voiced) < min_voiced * len(f0) or not len(voiced):
+        return float("nan")
+    return float(np.median(voiced))
+
+
+def pitch_rule(notes: np.ndarray, features: Features, settings: Settings) -> tuple[np.ndarray, int]:
+    notes = notes.copy()
+    tuning = tuning_of(features) if settings.pitch_fix_tuning else 0.0
+    changed = 0
+    for k, (onset, offset, pitch) in enumerate(notes):
+        sung = sung_pitch(features, onset, offset, settings.pitch_fix_voiced)
+        if np.isnan(sung):
+            continue
+        sung -= tuning
+        if abs(sung - pitch) >= settings.pitch_fix_min and round(sung) != pitch:
+            notes[k, 2] = round(sung)
+            changed += 1
+    return notes, changed
+
+
 # onset snapping: move each note start to the strongest onset-strength peak within snap_window
 
 def snap_rule(notes: np.ndarray, features: Features, settings: Settings) -> tuple[np.ndarray, list[float]]:
@@ -278,9 +408,15 @@ def snap_rule(notes: np.ndarray, features: Features, settings: Settings) -> tupl
 
 def postprocess(notes: np.ndarray, features: Features, settings: Settings) -> tuple[np.ndarray, dict]:
     report = {"notes_in": len(notes)}
+    if settings.delete:
+        notes, report["deleted"] = delete_rule(notes, features, settings)
+    if settings.merge:
+        notes, report["merged"] = merge_rule(notes, features, settings)
     if settings.split:
         notes, reasons = split_rule(notes, features, settings)
         report.update({f"cuts_{reason}": count for reason, count in reasons.items()})
+    if settings.pitch_fix:
+        notes, report["pitch_changed"] = pitch_rule(notes, features, settings)
     if settings.snap:
         notes, shifts = snap_rule(notes, features, settings)
         report["snapped"] = len(shifts)
@@ -290,7 +426,7 @@ def postprocess(notes: np.ndarray, features: Features, settings: Settings) -> tu
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Correct a run's notes with the split rule and onset snapping.")
+    parser = argparse.ArgumentParser(description="Correct a run's notes with rules that look at the singing audio.")
     parser.add_argument("--test-set", required=True, help="e.g. n20emv2_test, csd_test2, tonas_test, n20emv2_valid")
     parser.add_argument("--run", default="full", help="folder under outputs/ to read (default: full)")
     parser.add_argument("--out-run", help="folder under outputs/ to write (default: <run>_post)")
@@ -321,7 +457,7 @@ def main(argv: list[str] | None = None) -> None:
 
     recordings = common.read_split(args.test_set)[:args.limit]
     print(f"{args.run} / {args.test_set}: {len(recordings)} recordings -> {common.relative(out_dir)}")
-    print("  rules:", ", ".join(f"{name} {'on' if getattr(settings, name) else 'off'}" for name in ("split", "snap")))
+    print("  rules:", ", ".join(f"{name} {'on' if getattr(settings, name) else 'off'}" for name in RULES))
 
     rows, skipped = [], []
     for i, row in enumerate(recordings, start=1):
@@ -334,8 +470,10 @@ def main(argv: list[str] | None = None) -> None:
         feature_seconds = time.perf_counter() - start
 
         start = time.perf_counter()
-        notes, resolution = read_midi_notes(midi_path)
+        notes, resolution, added = read_midi_notes(midi_path, settings.other_programs, settings.other_overlap)
         notes, report = postprocess(notes, features, settings)
+        if settings.other_programs:
+            report["other_added"] = added
         rule_seconds = time.perf_counter() - start
         write_midi_notes(notes, out_dir / "midi" / f"{row['id']}.mid", resolution)
 

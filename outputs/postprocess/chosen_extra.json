@@ -1,0 +1,40 @@
+{
+  "none_COnP_valid": 0.7351931866562105,
+  "other_programs": {
+    "helps_on_valid": false,
+    "COnP_valid": 0.7351931866562105,
+    "settings": {
+      "other_programs": true,
+      "other_overlap": false
+    }
+  },
+  "delete": {
+    "helps_on_valid": true,
+    "COnP_valid": 0.7368032127984756,
+    "settings": {
+      "delete": true,
+      "delete_short": 0.05,
+      "delete_quiet_db": 0.0,
+      "delete_voiced": 0.5
+    }
+  },
+  "merge": {
+    "helps_on_valid": false,
+    "COnP_valid": 0.7322310035886641,
+    "settings": {
+      "merge": true,
+      "merge_onset": 2.0,
+      "merge_gap": 0.01
+    }
+  },
+  "pitch_fix": {
+    "helps_on_valid": true,
+    "COnP_valid": 0.7373506266247039,
+    "settings": {
+      "pitch_fix": true,
+      "pitch_fix_voiced": 0.5,
+      "pitch_fix_tuning": true,
+      "pitch_fix_min": 1.0
+    }
+  }
+}

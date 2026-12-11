@@ -1,0 +1,40 @@
+try,rule,settings,COn_F1,COnP_F1,COnPOff_F1,correct,wrong_pitch,onset_off,split,merged,missed,extra
+extra_none,none,{},0.9059097284414699,0.7351931866562105,0.6608318749086738,3214,672,158,103,264,105,21
+extra_other_programs_other_programs_0,other_programs,{'other_overlap': False},0.9059097284414699,0.7351931866562105,0.6608318749086738,3214,672,158,103,264,105,21
+extra_other_programs_other_programs_1,other_programs,{'other_overlap': False},0.9059097284414699,0.7351931866562105,0.6608318749086738,3214,672,158,103,264,105,21
+extra_other_programs_other_overlap_0,other_programs,{'other_overlap': False},0.9059097284414699,0.7351931866562105,0.6608318749086738,3214,672,158,103,264,105,21
+extra_other_programs_other_overlap_1,other_programs,{'other_overlap': True},0.9059097284414699,0.7351931866562105,0.6608318749086738,3214,672,158,103,264,105,21
+extra_delete_delete_short_0,delete,"{'delete_short': 0.0, 'delete_quiet_db': 0.0, 'delete_voiced': 0.0}",0.9059097284414699,0.7351931866562105,0.6608318749086738,3214,672,158,103,264,105,21
+extra_delete_delete_short_1,delete,"{'delete_short': 0.03, 'delete_quiet_db': 0.0, 'delete_voiced': 0.0}",0.9042731868625459,0.7365296870540244,0.6620186439359093,3214,658,157,103,264,119,19
+extra_delete_delete_short_2,delete,"{'delete_short': 0.05, 'delete_quiet_db': 0.0, 'delete_voiced': 0.0}",0.9021940682030238,0.7366605772419936,0.6624518142693094,3204,643,157,103,264,144,17
+extra_delete_delete_short_3,delete,"{'delete_short': 0.08, 'delete_quiet_db': 0.0, 'delete_voiced': 0.0}",0.8936999257253299,0.7337378259187963,0.6603247173212776,3141,601,155,99,264,254,12
+extra_delete_delete_short_4,delete,"{'delete_short': 0.12, 'delete_quiet_db': 0.0, 'delete_voiced': 0.0}",0.8623097977132173,0.7166462331933829,0.6440892524997022,2908,509,154,78,260,604,7
+extra_delete_delete_quiet_db_0,delete,"{'delete_short': 0.05, 'delete_quiet_db': 0.0, 'delete_voiced': 0.0}",0.9021940682030238,0.7366605772419936,0.6624518142693094,3204,643,157,103,264,144,17
+extra_delete_delete_quiet_db_1,delete,"{'delete_short': 0.05, 'delete_quiet_db': 50.0, 'delete_voiced': 0.0}",0.9021940682030238,0.7366605772419936,0.6624518142693094,3204,643,157,103,264,144,17
+extra_delete_delete_quiet_db_2,delete,"{'delete_short': 0.05, 'delete_quiet_db': 40.0, 'delete_voiced': 0.0}",0.9021940682030238,0.7366605772419936,0.6624518142693094,3204,643,157,103,264,144,17
+extra_delete_delete_quiet_db_3,delete,"{'delete_short': 0.05, 'delete_quiet_db': 30.0, 'delete_voiced': 0.0}",0.9021940682030238,0.7366605772419936,0.6624518142693094,3204,643,157,103,264,144,17
+extra_delete_delete_voiced_0,delete,"{'delete_short': 0.05, 'delete_quiet_db': 0.0, 'delete_voiced': 0.0}",0.9021940682030238,0.7366605772419936,0.6624518142693094,3204,643,157,103,264,144,17
+extra_delete_delete_voiced_1,delete,"{'delete_short': 0.05, 'delete_quiet_db': 0.0, 'delete_voiced': 0.1}",0.9015133055747095,0.7366535434132429,0.6623995477777176,3201,638,157,103,264,152,17
+extra_delete_delete_voiced_2,delete,"{'delete_short': 0.05, 'delete_quiet_db': 0.0, 'delete_voiced': 0.25}",0.9015133055747095,0.7366535434132429,0.6623995477777176,3201,638,157,103,264,152,17
+extra_delete_delete_voiced_3,delete,"{'delete_short': 0.05, 'delete_quiet_db': 0.0, 'delete_voiced': 0.5}",0.9010869698677497,0.7368032127984756,0.6625214556834749,3200,634,157,103,264,157,17
+extra_merge_merge_gap_0,merge,"{'merge_onset': 0.0, 'merge_gap': -1.0}",0.9059097284414699,0.7351931866562105,0.6608318749086738,3214,672,158,103,264,105,21
+extra_merge_merge_gap_1,merge,"{'merge_onset': 0.0, 'merge_gap': 0.01}",0.8809641561660554,0.7110695412060088,0.610079942200332,2862,637,163,58,690,110,20
+extra_merge_merge_gap_2,merge,"{'merge_onset': 0.0, 'merge_gap': 0.03}",0.8775818819325005,0.7080661655700637,0.602072416635108,2810,634,163,55,748,110,20
+extra_merge_merge_gap_3,merge,"{'merge_onset': 0.0, 'merge_gap': 0.05}",0.869396956033111,0.7004472257131469,0.5852203488784962,2691,624,163,50,880,112,19
+extra_merge_merge_gap_4,merge,"{'merge_onset': 0.0, 'merge_gap': 0.08}",0.8589990800285221,0.6916343542201969,0.5690751428301284,2575,606,164,46,1015,114,19
+extra_merge_merge_gap_5,merge,"{'merge_onset': 0.0, 'merge_gap': 0.12}",0.8429818716912886,0.6772056194941294,0.5485090926863445,2420,586,164,41,1191,118,17
+extra_merge_merge_onset_0,merge,"{'merge_onset': 0.0, 'merge_gap': 0.01}",0.8809641561660554,0.7110695412060088,0.610079942200332,2862,637,163,58,690,110,20
+extra_merge_merge_onset_1,merge,"{'merge_onset': 2.0, 'merge_gap': 0.01}",0.9031837882635338,0.7322310035886641,0.6528662416585982,3147,666,157,82,360,104,21
+extra_merge_merge_onset_2,merge,"{'merge_onset': 3.0, 'merge_gap': 0.01}",0.8993934463373521,0.7284050373899091,0.643849104195755,3072,660,159,77,444,105,21
+extra_merge_merge_onset_3,merge,"{'merge_onset': 5.0, 'merge_gap': 0.01}",0.8922765796431542,0.7217197973008822,0.6296829282983665,2974,648,159,68,563,106,20
+extra_pitch_fix_pitch_fix_min_0,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': True, 'pitch_fix_min': 99.0}",0.9059097284414699,0.7351931866562105,0.6608318749086738,3214,672,158,103,264,105,21
+extra_pitch_fix_pitch_fix_min_1,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': True, 'pitch_fix_min': 0.5}",0.9059097284414699,0.6667760422634632,0.593944054474975,3016,883,158,103,264,105,21
+extra_pitch_fix_pitch_fix_min_2,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': True, 'pitch_fix_min': 0.75}",0.9059097284414699,0.7084801905877607,0.6330261678338436,3140,746,158,103,264,105,21
+extra_pitch_fix_pitch_fix_min_3,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': True, 'pitch_fix_min': 1.0}",0.9059097284414699,0.7373506266247039,0.6601683884468447,3223,660,158,103,264,105,21
+extra_pitch_fix_pitch_fix_min_4,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': True, 'pitch_fix_min': 1.5}",0.9059097284414699,0.7327653735235988,0.6576809525542244,3206,679,158,103,264,105,21
+extra_pitch_fix_pitch_fix_min_5,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': True, 'pitch_fix_min': 2.0}",0.9059097284414699,0.7348571623723358,0.660041856539653,3212,672,158,103,264,105,21
+extra_pitch_fix_pitch_fix_voiced_0,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': True, 'pitch_fix_min': 1.0}",0.9059097284414699,0.7373506266247039,0.6601683884468447,3223,660,158,103,264,105,21
+extra_pitch_fix_pitch_fix_voiced_1,pitch_fix,"{'pitch_fix_voiced': 0.25, 'pitch_fix_tuning': True, 'pitch_fix_min': 1.0}",0.9059097284414699,0.7373506266247039,0.6601683884468447,3223,660,158,103,264,105,21
+extra_pitch_fix_pitch_fix_voiced_2,pitch_fix,"{'pitch_fix_voiced': 0.8, 'pitch_fix_tuning': True, 'pitch_fix_min': 1.0}",0.9059097284414699,0.7371999579432009,0.6601737746966776,3222,661,158,103,264,105,21
+extra_pitch_fix_pitch_fix_tuning_0,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': True, 'pitch_fix_min': 1.0}",0.9059097284414699,0.7373506266247039,0.6601683884468447,3223,660,158,103,264,105,21
+extra_pitch_fix_pitch_fix_tuning_1,pitch_fix,"{'pitch_fix_voiced': 0.5, 'pitch_fix_tuning': False, 'pitch_fix_min': 1.0}",0.9059097284414699,0.7335145726658138,0.6589741661153021,3212,670,158,103,264,105,21

@@ -109,7 +109,7 @@ There are no octave errors (0.0% everywhere), so they need no rule.
 
 - [x] Average onset shift measured with the timing-shift check in `06_score.py`. It is within ±0.02 s on every test set, for the baseline, decoder-only and full models. So the notes are not all late by the same amount, and one global offset won't help: each note has to be moved on its own.
 - [x] 🟠 Elise: onset snapping. Move each note start to the strongest onset-strength peak within a small window, for example ±80 ms (\~2 h, it reuses the split rule's onset curve). Done, negative result: the onset-strength peak comes about 26 ms after the sung onset, so snapping makes onsets worse. Dropped.
-- [ ] 🟢 Elise: count how many onset errors fall near the border of a 2.048 s piece (\~2 h). If many do, the model's cutting into pieces is a cause, and that goes in the report.
+- [x] 🟢 Elise: count how many onset errors fall near the border of a 2.048 s piece (\~2 h). If many do, the model's cutting into pieces is a cause, and that goes in the report. Done (`tools/piece_borders.py`, `outputs/error_analysis/piece_borders.md`, figure 26): onset errors are *not* more common near a border (ratio ≤ 1 on 5 of 6 sets). But sung notes that start < 50 ms before a border are **missed 24–27% of the time** (all models), against 3% inside one piece: about 22% of all missed notes.
 - [ ] 🔴 Jue + Erulan: Gaussian time loss, so a note 10 ms off is punished less than one 500 ms off. Jue writes a lean version in Python, soft targets on the time tokens only (\~4 h, substeps below), and Erulan trains it as a decoder-only run (\~2 h with scoring). **Only if the training can start by Sat 12 Dec.** It is the decoder change the tutor asked for, and the fix closest to the course: it changes the decoder's cross-entropy training loss. If it's dropped, the decoder-only fine-tune is our decoder work in the report.
   - [ ] Read the loss in YourMT3+: `amt/src/model/ymt3.py`, `forward()`, lines 453–457. It is a plain `CrossEntropyLoss` with one-hot targets (15 min).
   - [ ] Find the time tokens: 206 "shift" tokens, one per 10 ms, with ids next to each other. Their id range comes from the codec's `event_type_range("shift")` in `utils/event_codec.py` (15 min).
@@ -125,7 +125,7 @@ There are no octave errors (0.0% everywhere), so they need no rule.
 
 ### Wrong pitch
 
-- [ ] 🟢 Elise: pYIN check (\~3 h). When the median pYIN pitch over a note disagrees with the note's pitch, use the pYIN pitch.
+- [x] 🟢 Elise: pYIN check (\~3 h). When the median pYIN pitch over a note disagrees with the note's pitch, use the pYIN pitch. Done, negative result: tuned on valid (override at ≥ 1 semitone, tuning taken out: COnP 0.7352 → 0.7374), but on the test sets it helps only on CSD Korean (+0.001) and ISMIR2014 (+0.008, n.s.), lowers CSD English (−0.003) and makes octave jumps on TONAS (−0.032). The model's pitch is more often right than pYIN's on every test set (`outputs/postprocess/pitch_agreement.md`). Off.
 
 On N20EMv2 most wrong pitches are probably amateurs singing off the written note. pYIN follows the singer, so it can't fix those. Judge this rule on CSD, and report the N20EMv2 result as it is.
 
@@ -133,16 +133,16 @@ On N20EMv2 most wrong pitches are probably amateurs singing off the written note
 
 - [x] Cause checked in the MIDI files: the baseline writes 1–5% of its notes as other instruments (4.9% on TONAS), and the scorer only counts singing. The full fine-tune writes 0–0.8%, so fine-tuning already fixed most of this. That makes constrained decoding low value now.
 - [x] Constrained decoding tried anyway (`--constrain`, improved branch): it changes nothing, because the models never write singing as the "choir" program it blocks (0 of 137,270 notes). It's reported as a negative result.
-- [ ] 🟢 Elise: count every predicted note as singing before scoring (\~30 min). It does the same as constrained decoding without touching the decoder. Check that fake notes don't rise.
+- [x] 🟢 Elise: count every predicted note as singing before scoring (\~30 min). It does the same as constrained decoding without touching the decoder. Check that fake notes don't rise. Done (`12_postprocess.py --other-programs`), negative result: fake notes rise (baseline: +235 on CSD Korean, +30 on CSD English) and missed notes barely move (−6 at most). Off.
 
 ### Split notes
 
 - [x] Mostly fixed by fine-tuning, and the decoder alone learns it: on N20EMv2, 4.2% → 1.4% with decoder-only and 1.1% with full.
-- [ ] 🟢 Elise: merge rule for the rest (\~1 h). Join neighbours with the same pitch and a gap under about 30 ms. Real repeated notes exist, so check that merged errors don't rise.
+- [x] 🟢 Elise: merge rule for the rest (\~1 h). Join neighbours with the same pitch and a gap under about 30 ms. Real repeated notes exist, so check that merged errors don't rise. Done, negative result: merged errors rise at every gap tried, even 10 ms (valid: merged 264 → 690), also with an "only without a new attack" test. COnP lower on all 6 test sets (significant on 4). Off.
 
 ### Fake notes
 
-- [ ] 🟢 Elise: delete notes that are very short, very quiet or have no pYIN pitch (\~1 h). Cheap once the pYIN curve exists.
+- [x] 🟢 Elise: delete notes that are very short, very quiet or have no pYIN pitch (\~1 h). Cheap once the pYIN curve exists. Done: tuned on valid (< 50 ms, or less than half voiced: 0.7352 → 0.7368; loudness never helped). The length test alone needs no audio and raises COnP on all 6 test sets (significant on 5, +0.001 to +0.004), but it mostly turns short wrong-pitch notes into missed ones, so the edits per minute barely drop (−0.04 to −0.31). **Off until the team decides** (switch: `--delete --delete-voiced 0`); listening clips from valid in `outputs/listening/2_delete_short/`.
 
 ### Vibrato and slides
 
@@ -169,7 +169,7 @@ The scores and results tables exist for every model and setting. What's left is 
 - [x] 95% confidence intervals and paired Wilcoxon tests (Holm-corrected) for every comparison (`11_statistics.py`, improved branch). The fine-tunes are significantly better on ISMIR2014, but not on CSD English (20 songs, p = 0.12).
 - [x] Comparison with Basic Pitch and the 3 published systems on ISMIR2014: the full fine-tune is best on all three scores (COnP 0.780, against 0.573 for the best published system).
 - [x] 🔴 Elise: add rows for the post-processed models (baseline + post-processing, full fine-tune + post-processing) on every test set (\~1 h). Done for the full fine-tune with each rule (README "Post-processing" table, notebook 05 section 5). No baseline rows: with both rules dropped, post-processing changes nothing.
-- [ ] 🟢 Elise: "corrections needed per minute of audio" score (\~3 h). Give each error type a weight, meaning how many edits it takes to fix by hand, and add it as a column in `06_score.py`'s CSV. Explain the weights in the report. It puts every fix into one number that matches the project goal: fewer notes for the user to correct.
+- [x] 🟢 Elise: "corrections needed per minute of audio" score (\~3 h). Give each error type a weight, meaning how many edits it takes to fix by hand, and add it as a column in `06_score.py`'s CSV. Explain the weights in the report. It puts every fix into one number that matches the project goal: fewer notes for the user to correct. Done: `edits_per_minute` and `edits_per_minute_with_lengths` columns in every `scores.csv` (all runs scored again, the other columns unchanged), table with 95% intervals in `outputs/final/edits_per_minute.md`, figure 27. Full fine-tune vs baseline: N20EMv2 18.9 vs 29.3, CSD English 26.9 vs 36.4, ISMIR2014 32.8 vs 44.3, CSD Korean 27.7 vs 25.8.
 
 ## Link to the course
 

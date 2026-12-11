@@ -120,3 +120,24 @@ def test_note_list_prediction_keeps_decimals(scoring, labels, tmp_path):
     prediction = scoring.read_prediction(tmp_path / "system.csv")
     assert np.allclose(prediction[:, 2], MELODY[:, 2] + 0.3)
     assert scoring.score(MELODY, prediction)["COnP"][2] == pytest.approx(1.0)
+
+
+def test_edits_perfect_is_zero(scoring):
+    assert scoring.count_edits(MELODY, MELODY) == (0, 0)
+
+
+def test_edits_one_per_simple_error(scoring):
+    assert scoring.count_edits(MELODY, changed(pitch=1)) == (5, 0)
+    assert scoring.count_edits(MELODY, changed(onset=0.06)) == (5, 0)
+    assert scoring.count_edits([[0, 1, 60]], [[0.1, 1, 62]]) == (2, 0)
+
+
+def test_edits_split_counts_each_piece(scoring):
+    reference = np.array([[0, 1, 60.0]])
+    assert scoring.count_edits(reference, np.array([[0, 0.3, 60], [0.3, 0.6, 60], [0.6, 1, 60.0]])) == (3, 0)
+
+
+def test_edits_missed_extra_and_lengths(scoring):
+    reference = np.array([[0, 1, 60.0], [2, 3, 62.0]])
+    prediction = np.array([[0, 1.5, 60.0], [5, 6, 60.0]])
+    assert scoring.count_edits(reference, prediction) == (2, 1)

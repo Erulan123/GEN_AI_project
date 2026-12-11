@@ -1,0 +1,7 @@
+decoding,batch_size,batches,total_s,encoder_s,decoding_loop_s,other_s,decoder_steps,ms_per_decoder_step,encoder_peak_MB,decoding_peak_MB
+all 13 channels,8,20,8.83,3.32,4.79,0.72,527,9.09,759,767
+singing only,8,20,8.81,3.34,4.8,0.67,527,9.11,759,308
+all 13 channels,32,7,5.32,2.63,1.98,0.72,209,9.45,2453,2288
+singing only,32,7,5.44,2.74,2.03,0.67,209,9.74,2453,642
+all 13 channels,64,5,7.84,2.52,1.65,3.67,166,9.95,3159,2715
+singing only,64,5,7.86,2.58,1.87,3.41,166,11.27,3159,766

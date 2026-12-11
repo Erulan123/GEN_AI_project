@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-09T12:47:28",
+  "variant": "decoder",
+  "quick_check": false,
+  "dataset": "g8",
+  "start_checkpoint": "YPTF.MoE+Multi (noPS), official",
+  "train_args": [
+    "-it",
+    "10000",
+    "-se",
+    "8000",
+    "-bsz",
+    "2",
+    "4",
+    "-ps",
+    "0",
+    "0",
+    "-lr",
+    "1e-4"
+  ],
+  "lora_rank": null,
+  "lora_layers": 0,
+  "encoder_frozen": true,
+  "trained_parameters": 25920000,
+  "total_parameters": 47078022,
+  "steps": 10000,
+  "epochs": 5,
+  "training_minutes": 55.5,
+  "peak_gpu_memory_MB": 7645,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "checkpoint": "yourmt3/amt/logs/2024/g8_decoder/checkpoints/last.ckpt",
+  "best_checkpoint": {
+    "checkpoint": "step6000.ckpt",
+    "COn_F1": 0.885,
+    "COnP_F1": 0.7115,
+    "COnPOff_F1": 0.6224
+  }
+}

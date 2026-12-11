@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-07T21:44:54",
+  "test_set": "tonas_test",
+  "recordings": 72,
+  "model": "YPTF.MoE+Multi (noPS)",
+  "checkpoint": "g8_full@best.ckpt",
+  "weights": "bfloat16",
+  "batch_size": 32,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "torch": "2.7.1+cu128",
+  "total_audio_minutes": 20.55,
+  "total_transcribe_seconds": 53.3,
+  "seconds_per_minute_of_audio": 2.59,
+  "minutes_of_audio_per_second": 0.386,
+  "peak_gpu_memory_MB": 1976,
+  "timing_note": "per file: audio loading + model + tokens to notes; MIDI writing not included; one warm-up file before timing"
+}

@@ -1,0 +1,73 @@
+id,audio_seconds,transcribe_seconds,notes,instruments
+01-D_AMairena,25.81,1.203,25,100:25
+02-D_ChanoLobato,20.8,1.048,40,100:40
+03-D_Chocolate,23.31,1.145,23,100:23
+04-D_JAlmaden,23.61,1.014,24,100:24
+05-D_JHeredia,33.81,1.481,35,100:35
+06-D_MSimon,26.98,1.472,47,8:10 100:37
+07-D_MVargas,25.45,1.439,45,100:45
+08-D_Naranjito,33.02,1.159,27,100:27
+09-D_PdeLucia,22.08,1.424,35,100:35
+10-D_TalegondeCordoba,24.85,1.514,59,26:2 100:57
+11-D_TPabon,23.02,1.143,30,100:30
+12-D_Turronero,20.71,1.099,24,100:24
+14-D_AMairena,26.24,1.236,32,100:32
+16-D_JMerce,24.65,0.981,27,100:27
+18-D_DiegoClavel,26.84,1.559,40,100:40
+21-D_RafaelRomeroElGallina,19.46,1.004,32,100:32
+24-M1_AMairena-Martinete,11.8,0.75,25,100:25
+25-M1_ChanoLobato-Martinete,15.4,0.729,31,100:31
+26-M1_Chocolate-Martinete,8.69,0.527,13,100:13
+27-M1_JAlmaden-Martinete,16.51,0.793,21,100:21
+28-M1_JHeredia-Martinete,20.02,1.12,37,100:37
+29-M1_MSimon-Martinete,30.14,1.101,60,8:25 100:35
+30-M1_MVargas-Martinete,14.74,0.706,24,100:24
+31-M1_Naranjito,26.12,0.915,32,100:32
+32-M1_PdeLucia,15.14,0.915,44,100:44
+33-M1_Talegon,16.72,0.881,31,100:26
+34-M1_TPabon,11.24,0.654,19,100:19
+35-M1_Turronero,10.79,0.48,15,100:15
+36-M1_AMairena,18.88,1.275,38,8:2 100:36
+37-M1_AntonioAgujetas,13.35,0.607,23,100:23
+38-M1_AntonioMairena,15.39,0.714,26,100:26
+39-M1_Chaqueta,12.55,0.611,26,100:26
+40-M1_CurroMairena,15.95,0.661,31,100:31
+41-M1_DiegoClavel,21.92,1.069,41,100:41
+42-M1_DiegoRubichi,18.2,0.882,27,100:27
+43-M1_ElChocolate,11.21,0.67,24,8:2 100:22
+44-M1_ElIndioGitano,17.31,0.707,22,100:22
+45-M1_ElNegrodelPuerto,19.26,1.001,27,100:27
+46-M1_EnriqueMorente,16.66,0.829,29,100:29
+47-M1_JoseMendez,11.95,0.868,17,100:17
+48-M1_JuanTalega,9.93,0.665,19,100:19
+49-M1_JuanTalega,11.11,0.626,25,100:25
+50-M1_JuanTalega,14.24,0.622,19,100:19
+51-M1_JuanTalega,11.91,0.741,36,100:36
+52-M1_ManueldeAngustias,15.07,0.687,37,100:35
+53-M1_MiguelVargas,14.78,0.638,17,100:17
+54-M1_Mijitahijo,10.32,0.648,29,8:2 100:19
+56-M1_NinioGloria,17.83,0.895,33,100:33
+57-M1_PacoelLobo,13.73,0.599,19,100:19
+58-M1_PansequitoTriana,13.83,0.615,13,100:13
+59-M1_Pedrosanz,16.1,0.694,29,100:29
+61-M1_TioMollino,13.19,0.619,17,100:17
+63-M2_AMairena,16.58,0.882,48,8:11 100:37
+64-M2_Barullo,7.17,0.44,12,100:12
+65-M2_Chocolate,13.51,0.844,27,100:27
+66-M2_DAgujetas,10.98,0.693,23,100:23
+67-M2_EMorente,23.55,2.046,60,100:60
+68-M2_ElChaqueta,8.81,0.773,24,100:24
+69-M2_ElTorta,11.78,0.507,12,100:12
+70-M2_ElZambo,10.06,0.561,19,100:19
+71-M2_EnriqueSotoSordera,14.1,0.65,29,100:29
+72-M2_MAgujetas,20.53,0.736,18,100:18
+73-M2_MMairena,12.68,0.598,27,8:2 100:25
+74-M2_MPoveda,18.24,0.677,19,100:19
+75-M2_ManolilloelHerrao,10.81,0.504,11,100:11
+76-M2_MariaSolea,18.11,0.639,13,100:13
+77-M2_Matrona,8.12,0.566,16,100:16
+78-M2_NiniodeBarbate,10.96,0.582,15,100:15
+79-M2_PSanz,19.26,0.705,22,100:22
+80-M2_Rancapinos,14.01,0.556,18,100:17
+81-M2_SDonday,19.3,0.96,29,100:29
+82-M2_TiaAnicalaPiriniaca,12.12,0.775,21,100:21

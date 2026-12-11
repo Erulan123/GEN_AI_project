@@ -1,0 +1,6 @@
+checkpoint,COn_F1,COnP_F1,COnPOff_F1
+step2000.ckpt,0.8848,0.717,0.6372
+step4000.ckpt,0.8872,0.7143,0.6295
+step6000.ckpt,0.8958,0.7264,0.6458
+step8000.ckpt,0.8924,0.7258,0.645
+step10000.ckpt,0.8941,0.7257,0.647

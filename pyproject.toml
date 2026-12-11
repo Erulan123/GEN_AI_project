@@ -1,0 +1,39 @@
+[project]
+name = "g8-vocal2midi"
+version = "1.1.0"
+description = "Fine-tuning YourMT3+ for singing-voice-to-MIDI transcription (MSGAI 2026, Group 8)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Elise Høimyr" }, { name = "Jue Wang" }, { name = "Erulan Ibraimov" }]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["notebooks", "yourmt3", "archive", "data", ".venv*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = [
+    "E402",
+    "B023",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["00_common"]
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
+testpaths = ["scripts/tests"]
+addopts = "-ra"
+filterwarnings = [
+    "ignore::FutureWarning",
+    "ignore:.*precision=16.*:UserWarning",
+    "ignore:.*tensorboardX.*:UserWarning",
+    "ignore:Estimated notes are empty:UserWarning",
+]
+markers = [
+    "slow: loads the YourMT3+ model (needs yourmt3/ from script 01; runs on the CPU, about a minute)",
+    "gpu: needs an NVIDIA GPU",
+    "data: needs the datasets (scripts 02-04)",
+]

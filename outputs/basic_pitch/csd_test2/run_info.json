@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-09T21:42:54",
+  "test_set": "csd_test2",
+  "recordings": 20,
+  "model": "Basic Pitch 0.4.0",
+  "settings": "defaults: onset 0.5, frame 0.3, min note 127.7 ms, melodia trick on",
+  "device": "cpu",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "total_audio_minutes": 27.5,
+  "total_transcribe_seconds": 10.6,
+  "seconds_per_minute_of_audio": 0.38,
+  "timing_note": "per file: audio loading + model + notes; MIDI writing not included; one warm-up file"
+}

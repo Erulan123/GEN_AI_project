@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-16T02:12:23",
+  "variant": "overfit",
+  "dataset": "csd_debug",
+  "start_checkpoint": "YPTF.MoE+Multi (noPS), official",
+  "train_args": [
+    "-e",
+    "50",
+    "-se",
+    "200",
+    "-bsz",
+    "2",
+    "4",
+    "-lr",
+    "1e-4",
+    "-ps",
+    "0",
+    "0"
+  ],
+  "steps": 2500,
+  "epochs": 50,
+  "training_minutes": 22.3,
+  "peak_gpu_memory_MB": 11709,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "checkpoint": "yourmt3/amt/logs/2024/csd_overfit/checkpoints/last.ckpt"
+}

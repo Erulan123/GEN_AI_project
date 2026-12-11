@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-09T22:14:00",
+  "test_set": "csd_test2",
+  "recordings": 20,
+  "model": "YPTF.MoE+Multi (noPS)",
+  "checkpoint": "g8_lora4@best.ckpt",
+  "weights": "float32",
+  "model_size_MB": 179.9,
+  "device": "cuda",
+  "batch_size": 8,
+  "kv_cache": true,
+  "decoding": {
+    "singing_only": true,
+    "constrain": true,
+    "skip_silence_db": null
+  },
+  "max_rows_decoded_at_once": 8,
+  "kv_cache_MB_longest_batch": 30.6,
+  "skipped_pieces": 0,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "cpu_threads": 12,
+  "torch": "2.7.1+cu128",
+  "total_audio_minutes": 27.5,
+  "total_transcribe_seconds": 58.0,
+  "seconds_per_minute_of_audio": 2.11,
+  "minutes_of_audio_per_second": 0.474,
+  "peak_gpu_memory_MB": 1521,
+  "peak_cpu_memory_MB": null,
+  "mean_decoder_steps_per_batch": 34.2,
+  "timing_note": "per file: audio loading + model + tokens to notes; MIDI writing not included; one warm-up file before timing"
+}

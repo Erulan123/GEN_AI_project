@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-03T22:51:01",
+  "variant": "lora4",
+  "quick_check": false,
+  "dataset": "g8",
+  "start_checkpoint": "YPTF.MoE+Multi (noPS), official",
+  "train_args": [
+    "-it",
+    "10000",
+    "-se",
+    "8000",
+    "-bsz",
+    "2",
+    "4",
+    "-ps",
+    "0",
+    "0",
+    "-o",
+    "AdamW",
+    "-lr",
+    "2e-4"
+  ],
+  "lora_rank": 4,
+  "lora_layers": 124,
+  "trained_parameters": 290816,
+  "total_parameters": 47368838,
+  "steps": 10000,
+  "epochs": 5,
+  "training_minutes": 70.9,
+  "peak_gpu_memory_MB": 8718,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "checkpoint": "yourmt3/amt/logs/2024/g8_lora4/checkpoints/last.ckpt",
+  "best_checkpoint": {
+    "checkpoint": "step8000.ckpt",
+    "COn_F1": 0.8889,
+    "COnP_F1": 0.7217,
+    "COnPOff_F1": 0.6394
+  }
+}

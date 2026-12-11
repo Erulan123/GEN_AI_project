@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-07T22:03:45",
+  "test_set": "csd_test2",
+  "recordings": 20,
+  "model": "YPTF.MoE+Multi (noPS)",
+  "checkpoint": "g8_lora4@best.ckpt",
+  "weights": "bfloat16",
+  "batch_size": 32,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "torch": "2.7.1+cu128",
+  "total_audio_minutes": 27.5,
+  "total_transcribe_seconds": 29.8,
+  "seconds_per_minute_of_audio": 1.08,
+  "minutes_of_audio_per_second": 0.923,
+  "peak_gpu_memory_MB": 3634,
+  "timing_note": "per file: audio loading + model + tokens to notes; MIDI writing not included; one warm-up file before timing"
+}

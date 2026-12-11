@@ -1,0 +1,174 @@
+# Fine-tuning results (H1) and speed settings on the fine-tuned models (H2)
+
+Trained on 3–4 Dec 2026 and tested on 4 Dec by Erulan; speed settings run on 7 Dec. The decoder-only fine-tune was added on 9 Dec, after the midterm feedback (focus on the decoder). These are the fine-tuning rows of our results matrix. Figures: `notebooks/04_fine_tuning.ipynb` (PNG files in `figures/`).
+
+## Setup
+- **Start:** the official YourMT3+ `YPTF.MoE+Multi (noPS)` checkpoint, the same for all four variants.
+- **Training set:** CSD English songs 1–40 plus N20EMv2 train, 203 recordings, 8.3 h (`07_prepare_training_data.py`).
+- **Training:** `08_train.py`, 10,000 steps, YourMT3+'s batch setting `-bsz 2 4`, no pitch-shift augmentation.
+  - LoRA: on the 124 attention layers, AdamW with lr 2e-4, merged into the weights after training.
+  - Decoder only: the encoder side (spectrogram, pre-encoder, encoder, 20.6M weights, BatchNorm included) is frozen; the decoder side (decoder, its input projection, token embeddings, output layer) is trained. Same optimizer and lr as the full fine-tune.
+  - Full fine-tune: YourMT3+'s default optimizer (AdamWScale), lr 1e-4.
+- **Checkpoint choice:** every 2,000 steps a checkpoint is scored on N20EMv2 valid (16 songs, never a test set). The one with the best COnP becomes `best.ckpt`, and it is the one tested.
+- **Testing:** the same scripts and settings as the baseline (05 and 06, 32-bit weights, batch 8).
+
+## Training
+
+| Variant | Trained parameters | Training time | Peak GPU memory | Best checkpoint | COnP on valid |
+|---|---|---|---|---|---|
+| LoRA rank 4 | 290,816 (0.6%) | 71 min | 8.7 GB | step 8,000 | 0.722 |
+| LoRA rank 16 | 1,163,264 (2.4%) | 71 min | 8.8 GB | step 6,000 | 0.726 |
+| Decoder only | 25,920,000 (55%) | 56 min | 7.6 GB | step 6,000 | 0.712 |
+| Full fine-tune | 46,548,608 | 91 min | 11.7 GB | step 8,000 | 0.735 |
+
+All four reach their best validation score between step 6,000 and 8,000 and then stay flat or drop slightly, so 10,000 steps was enough. The baseline was not scored on the validation set.
+
+## Results on the 4 test sets
+
+**COnP F1** (start within 50 ms and right pitch), with the change from the baseline:
+
+| Test set | Baseline | LoRA rank 4 | LoRA rank 16 | Decoder only | Full fine-tune |
+|---|---|---|---|---|---|
+| 1. n20emv2_test (amateur singers) | 0.722 | 0.789 (+0.07) | 0.791 (+0.07) | 0.780 (+0.06) | **0.809 (+0.09)** |
+| 2. csd_test2 (English) | 0.734 | 0.777 (+0.04) | 0.777 (+0.04) | 0.762 (+0.03) | **0.787 (+0.05)** |
+| 3. csd_test3 (Korean) | 0.826 | 0.808 (−0.02) | 0.797 (−0.03) | **0.830 (0.00)** | 0.796 (−0.03) |
+| 4. tonas_test (flamenco) | 0.292 | 0.282 (−0.01) | 0.294 (0.00) | 0.307 (+0.01) | **0.325 (+0.03)** |
+| opencpop_test (extra check) | 0.691 | **0.722 (+0.03)** | 0.696 (0.00) | 0.719 (+0.03) | 0.699 (+0.01) |
+
+**COnPOff F1** (COnP, plus the note ends at the right time):
+
+| Test set | Baseline | LoRA rank 4 | LoRA rank 16 | Decoder only | Full fine-tune |
+|---|---|---|---|---|---|
+| 1. n20emv2_test | 0.428 | 0.725 | 0.728 | 0.701 | **0.749** |
+| 2. csd_test2 | 0.468 | 0.626 | 0.636 | 0.584 | **0.645** |
+| 3. csd_test3 | **0.664** | 0.630 | 0.624 | 0.627 | 0.633 |
+| 4. tonas_test | 0.161 | 0.161 | 0.165 | 0.180 | **0.197** |
+
+**Error types, baseline → decoder only → full fine-tune** (share of reference notes):
+
+| Test set | correct | onset > 50 ms off | wrong pitch | merged | split | missed |
+|---|---|---|---|---|---|---|
+| N20EMv2 | 69.7 → 75.5 → 78.6% | 5.6 → 4.0 → 3.0% | 12.4 → 11.0 → 10.5% | 6.3 → 6.0 → 4.9% | 4.2 → 1.4 → 1.1% | 2.5 → 2.6 → 2.3% |
+| CSD English | 68.4 → 71.4 → 75.6% | 18.7 → 16.6 → 13.4% | 2.9 → 3.4 → 2.7% | 6.3 → 5.7 → 5.8% | 2.5 → 1.2 → 0.9% | 2.0 → 2.3 → 2.0% |
+| CSD Korean | 76.4 → 77.3 → 74.4% | 12.6 → 12.6 → 15.8% | 2.0 → 1.8 → 1.5% | 6.5 → 5.3 → 5.4% | 0.6 → 0.5 → 0.5% | 2.2 → 2.6 → 2.7% |
+| TONAS | 17.3 → 16.5 → 18.1% | 9.9 → 7.8 → 5.6% | 13.0 → 10.2 → 10.7% | 45.6 → 54.2 → 54.1% | 4.2 → 1.7 → 1.3% | 13.8 → 12.3 → 12.0% |
+
+## What we see (H1)
+1. **Fine-tuning helps on English pop (tests 1–2).** These are the closest to the training data. The full fine-tune is best: +0.09 and +0.05 COnP.
+2. **The biggest gain is in where notes end.** COnPOff rises from 0.43 to 0.75 on N20EMv2 and from 0.47 to 0.65 on CSD English. The baseline learned from other datasets, where notes end differently; fine-tuning teaches it how our labels end notes.
+3. **Korean gets slightly worse with every variant** (COnP −0.02 to −0.03). Pitch stays right, but more note starts are over 50 ms off (12.6% → 15.8%). The model learns the timing of the English CSD songs, and it does not carry over to Korean, although the singer is the same. To check: listen to a few Korean songs and compare note lengths and tempo with the English ones.
+4. **TONAS barely changes.** Training on pop makes the model write long, steady notes: merged notes go from 46% to 54% (59% with LoRA). Only the full fine-tune gains a little.
+5. **LoRA rank 4 keeps about 80% of the full fine-tune's gain** on tests 1–2 (+0.055 against +0.070 COnP on average) with 160 times fewer trained parameters. Rank 16 is no better than rank 4.
+6. **On N20EMv2 the wrong pitches drop only a little** (12.4% → 10.5%). Most are probably amateur singers being off-pitch, which training can't fix.
+7. **Decoder only (added after the midterm feedback): the decoder gives part of the gain, the encoder the rest.**
+   - On tests 1–2 it gains +0.043 COnP on average: about 60% of the full fine-tune's +0.070, and less than LoRA rank 4 (+0.055), which also adapts the encoder's attention.
+   - It fixes almost all the **split notes** (N20EMv2 4.2% → 1.4%; full: 1.1%). Splitting a note is a decision about which tokens to write, so the decoder can learn it alone.
+   - The **note-start timing** improves much less (CSD English: onset errors 18.7% → 16.6%; full: 13.4%) and so do **note ends** (COnPOff on N20EMv2: 0.70 against 0.75). Where notes start and end is heard in the audio, so it needs the encoder.
+   - It is the **only variant that doesn't lose on Korean** (COnP 0.830 against 0.826; onset errors unchanged at 12.6%, against 15.8% with full). So the timing that doesn't carry over to Korean is learned in the encoder.
+   - It trains in 56 min with 7.6 GB, against 91 min and 11.7 GB for the full fine-tune: no gradients go through the encoder.
+
+## Speed settings on the fine-tuned models (H2)
+
+The full fine-tune and LoRA rank 4, each with 16-bit weights (bfloat16), batch 32, and both. COnP F1 per test set; time and memory over the 4 test sets.
+
+| Model | Setting | Test 1 | Test 2 | Test 3 | Test 4 | Time per min of audio | Peak GPU memory |
+|---|---|---|---|---|---|---|---|
+| Full fine-tune | 32-bit, batch 8 | 0.809 | 0.787 | 0.796 | 0.325 | 1.94 s | 1.5–1.7 GB |
+| | bfloat16, batch 8 | 0.807 | 0.794 | 0.795 | 0.324 | 2.32 s | **1.0 GB** |
+| | 32-bit, batch 32 | 0.809 | 0.786 | 0.796 | 0.325 | 1.18 s | 3.0–6.4 GB |
+| | **bfloat16, batch 32** | 0.808 | 0.791 | 0.797 | 0.323 | **1.17 s** | 2.0–3.6 GB |
+| LoRA rank 4 | 32-bit, batch 8 | 0.789 | 0.777 | 0.808 | 0.282 | 1.97 s | 1.5 GB |
+| | bfloat16, batch 8 | 0.789 | 0.775 | 0.808 | 0.289 | 2.27 s | **1.0 GB** |
+| | 32-bit, batch 32 | 0.789 | 0.778 | 0.808 | 0.282 | 1.13 s | 3.0–5.5 GB |
+| | **bfloat16, batch 32** | 0.789 | 0.773 | 0.810 | 0.290 | **1.13 s** | 2.0–3.6 GB |
+
+1. **The fine-tuned models behave like the baseline.** Batch 32 is about 40% faster than batch 8 with the same notes (COnP within 0.001). bfloat16 saves about a third of the memory, keeps the scores within 0.01, and is not faster at batch 8.
+2. **bfloat16 with batch 32 is the best setting so far:** as fast as 32-bit batch 32, with about 40% less memory (3.6 against 6.4 GB at most), and every score within 0.01 of the 32-bit model.
+3. **Merged LoRA costs nothing at inference:** LoRA rank 4 runs at the same speed and memory as the full fine-tune and the baseline, because its weights are merged into the model.
+4. **Caveat:** the batch-8, 32-bit rows were timed on 4 Dec and the others on 7 Dec, on the same computer. Timings vary by about 5% between days.
+5. INT8, the KV cache and unmerged LoRA are in the next section.
+
+## Decoder speed: KV cache, unmerged LoRA, CPU and INT8 (H2, 9 Dec)
+
+All on CSD test 2 (20 English songs, 27.5 min of audio), one run after another on an idle computer. Time is per minute of audio. Results: `outputs/speed/<run>/csd_test2/`.
+
+| Model | Device | Setting | COnP | COnPOff | Time per min | Model size | Peak memory |
+|---|---|---|---|---|---|---|---|
+| Baseline | GPU | 32-bit, batch 8 | 0.734 | 0.468 | 2.13 s | 180 MB | 1.5 GB GPU |
+| | GPU | no KV cache | 0.734 | 0.468 | 2.15 s | 180 MB | 1.5 GB GPU |
+| | CPU | 32-bit | 0.734 | 0.468 | 13.2 s | 180 MB | 3.0 GB RAM |
+| | CPU | no KV cache | 0.734 | 0.468 | **45.5 s** | 180 MB | 2.6 GB RAM |
+| | CPU | INT8 | 0.734 | 0.462 | 12.6 s | **50 MB** | 3.1 GB RAM |
+| Full fine-tune | GPU | 32-bit, batch 8 | 0.787 | 0.645 | 2.07 s | 180 MB | 1.5 GB GPU |
+| | GPU | no KV cache | 0.788 | 0.646 | 2.08 s | 180 MB | 1.5 GB GPU |
+| | GPU | batch 32 | 0.786 | 0.644 | 1.12 s | 180 MB | 5.5 GB GPU |
+| | GPU | batch 32, no KV cache | 0.786 | 0.644 | **1.71 s** | 180 MB | 5.5 GB GPU |
+| | GPU | bfloat16, batch 32 | 0.791 | 0.644 | **1.08 s** | 90 MB | 3.6 GB GPU |
+| | CPU | 32-bit | 0.788 | 0.646 | 12.8 s | 180 MB | 3.0 GB RAM |
+| | CPU | INT8 | 0.779 | 0.628 | 12.1 s | **50 MB** | 3.1 GB RAM |
+| LoRA rank 4 (last step) | GPU | merged | 0.764 | 0.610 | 2.05 s | 180 MB | 1.5 GB GPU |
+| | GPU | not merged | 0.764 | 0.609 | **2.62 s** | 181 MB | 1.5 GB GPU |
+
+The full fine-tune with INT8 on the CPU was also run on N20EMv2 test: COnP 0.800 against 0.809 for 32-bit on the GPU, at 11.4 s per minute.
+
+1. **The KV cache matters when decoding is the slow part.**
+   - A batch of 8 pieces needs only about 35 decoding steps, because the pieces are short (2 s each). On the GPU at batch 8, the encoder and audio loading take most of the time, so the cache changes nothing (2.07 against 2.08 s).
+   - At batch 32, decoding is a bigger share: without the cache it is 53% slower (1.71 against 1.12 s).
+   - On the CPU, every step without the cache runs the whole decoder again on all earlier tokens: 3.4 times slower (45.5 against 13.2 s).
+2. **The cache does not change the notes.** On the CPU the MIDI files are byte-identical with and without it, and `scripts/tests/test_kv_cache.py` checks that the tokens are the same. On the GPU, 2 of 20 files differ slightly (COnP within 0.001). This is rounding: the GPU sums in a different order for different matrix shapes, as it does between batch 8 and batch 32.
+3. **Merge LoRA before inference.** Left unmerged, each LoRA layer runs two extra small matrix products: 28% slower (2.62 against 2.05 s) for the same notes (7 of 20 files differ by rounding, COnP within 0.001). Merged, it costs nothing.
+   - Here both use the weights from the last training step, because the adapters are saved at the end of training. The best LoRA rank 4 checkpoint (step 8000, COnP 0.777) is the one in the tables above.
+4. **The CPU is about 6 times slower than the GPU** (13 against 2.1 s per minute), but still 4.5 times faster than real time.
+5. **INT8 makes the model 3.6 times smaller (180 to 50 MB) but hardly faster on the CPU (5%).**
+   - Only the `nn.Linear` layers are converted (dynamic quantization, 450 layers); the time also goes to audio loading, the spectrogram and the encoder's other layers.
+   - Quality loss: COnP −0.009 and COnPOff −0.017 for the full fine-tune; COnP unchanged and COnPOff −0.006 for the baseline.
+   - Peak memory does not fall, because the 32-bit model is loaded before it is converted.
+6. **Best settings:** bfloat16 with batch 32 on a GPU (1.08 s per minute); INT8 on a CPU when the model size matters.
+
+**Update (9 Dec, branch `improved`):** decoding only the singing channel, with bfloat16 at batch 64 and silent pieces skipped, brings this to 0.89 s per minute of audio with the same quality, and makes the CPU 1.5 times faster. See [`../decoding/decoding_results.md`](../decoding/decoding_results.md) and `notebooks/06_improvements.ipynb`.
+
+## Files
+```
+outputs/
+├── lora4/, lora16/, decoder/, full/   one folder per fine-tuned model
+│   ├── run_info.json              settings, trained parameters, training time, best checkpoint
+│   ├── train_log.csv              training loss every 5 steps
+│   ├── valid_scores.csv           scores on N20EMv2 valid at each checkpoint
+│   ├── valid/                     the validation transcriptions behind those scores
+│   └── <test set>/                midi/, timing.csv, run_info.json, scores.csv (as in baseline/)
+├── full_bf16/, full_batch32/, full_bf16_batch32/      the full fine-tune with the speed settings
+├── lora4_bf16/, lora4_batch32/, lora4_bf16_batch32/   the same for LoRA rank 4
+├── speed/<run>/csd_test2/      the decoder speed runs of 9 Dec (KV cache, unmerged LoRA, CPU, INT8)
+└── fine_tuning/
+    ├── fine_tuning_results.md     this file
+    └── figures/                   10 to 15, from notebooks/04_fine_tuning.ipynb
+```
+The checkpoints are not in git (188–561 MB each). They are in `yourmt3/amt/logs/2024/g8_<variant>/checkpoints/` on Erulan's computer.
+
+## How to reproduce
+From the project folder, after scripts 01–04 and 07:
+```bash
+for v in lora4 lora16 decoder full; do
+  .venv/Scripts/python.exe scripts/08_train.py --variant $v
+  for t in n20emv2_test csd_test2 csd_test3 tonas_test opencpop_test; do
+    .venv/Scripts/python.exe scripts/05_transcribe.py --test-set $t --checkpoint g8_$v@best.ckpt --run-name $v
+    .venv/Scripts/python.exe scripts/06_score.py --test-set $t --run $v
+  done
+done
+```
+For the speed settings, add the options to 05 and change the run name, e.g. for `full_bf16_batch32`:
+```bash
+.venv/Scripts/python.exe scripts/05_transcribe.py --test-set csd_test2 --checkpoint g8_full@best.ckpt --precision bf16 --batch-size 32 --run-name full_bf16_batch32
+.venv/Scripts/python.exe scripts/06_score.py --test-set csd_test2 --run full_bf16_batch32
+```
+For the decoder speed runs, the run name is `speed/<run>` and the options are:
+| Run | Options |
+|---|---|
+| `*_no_kv_cache` | `--no-kv-cache` |
+| `*_cpu` | `--device cpu` |
+| `*_cpu_int8` | `--device cpu --precision int8` |
+| `full*` | `--checkpoint g8_full@best.ckpt` |
+| `lora4_merged` | `--checkpoint g8_lora4@last.ckpt` |
+| `lora4_unmerged` | `scripts/09_unmerged_lora.py --experiment g8_lora4` (the same options as 05) |
+
+A new training run may give slightly different weights and scores.

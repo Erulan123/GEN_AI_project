@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-09T21:44:41",
+  "test_set": "opencpop_test",
+  "recordings": 206,
+  "model": "Basic Pitch 0.4.0",
+  "settings": "defaults: onset 0.5, frame 0.3, min note 127.7 ms, melodia trick on",
+  "device": "cpu",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "total_audio_minutes": 16.12,
+  "total_transcribe_seconds": 6.8,
+  "seconds_per_minute_of_audio": 0.42,
+  "timing_note": "per file: audio loading + model + notes; MIDI writing not included; one warm-up file"
+}

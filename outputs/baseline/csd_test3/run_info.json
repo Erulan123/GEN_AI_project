@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-15T19:55:01",
+  "test_set": "csd_test3",
+  "recordings": 100,
+  "model": "YourMT3+ YPTF.MoE+Multi (noPS)",
+  "checkpoint": "mc13_256_g4_all_v7_mt3f_sqr_rms_moe_wf4_n8k2_silu_rope_rp_b36_nops@last.ckpt",
+  "weights": "float32 (as in the official demo)",
+  "batch_size": 8,
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "torch": "2.7.1+cu128",
+  "total_audio_minutes": 151.26,
+  "total_transcribe_seconds": 323.9,
+  "seconds_per_minute_of_audio": 2.14,
+  "minutes_of_audio_per_second": 0.467,
+  "peak_gpu_memory_MB": 1811,
+  "timing_note": "per file: audio loading + model + tokens to notes; MIDI writing not included; one warm-up file before timing"
+}

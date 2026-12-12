@@ -19,6 +19,7 @@ SYSTEMS = {
     "lora4": "lora4",
     "lora16": "lora16",
     "decoder": "decoder",
+    "decoder_gauss": "decoder_gauss",  # its tests against decoder: tools/gauss_comparison.py
     "full": "full",
     "full_singing": "decoding/full_singing",
     "full_constrain": "decoding/full_constrain",

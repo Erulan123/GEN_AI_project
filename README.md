@@ -70,7 +70,8 @@ right time), averaged over the recordings of each test set:
 | LoRA rank 4 | 0.29 M | 0.789 / 0.725 | 0.777 / 0.626 | 0.808 / 0.630 | 0.282 / 0.161 | **0.722** / 0.541 |
 | LoRA rank 16 | 1.2 M | 0.791 / 0.728 | 0.777 / 0.636 | 0.797 / 0.624 | 0.294 / 0.165 | 0.696 / 0.504 |
 | Decoder only | 26 M | 0.780 / 0.701 | 0.762 / 0.584 | **0.830** / 0.627 | 0.307 / 0.180 | 0.719 / 0.499 |
-| Full fine-tune | 47 M | **0.809 / 0.749** | **0.787 / 0.645** | 0.796 / 0.633 | **0.325 / 0.197** | 0.699 / **0.545** |
+| Decoder only + Gaussian time loss | 26 M | 0.779 / 0.705 | 0.756 / 0.583 | 0.814 / 0.633 | **0.325 / 0.198** | 0.713 / 0.514 |
+| Full fine-tune | 47 M | **0.809 / 0.749** | **0.787 / 0.645** | 0.796 / 0.633 | **0.325** / 0.197 | 0.699 / **0.545** |
 
 ![Quality of the five models](outputs/final/figures/16_quality_matrix.png)
 
@@ -80,6 +81,13 @@ right time), averaged over the recordings of each test set:
   and that's where the start and the end of a note are heard. But the decoder alone does fix **split notes** (when
   one sung note is written as two): on N20EMv2 they go from 4.2% to 1.4% of the notes.
 - **Decoder only is the only model that doesn't get worse on Korean,** because its encoder doesn't change.
+- **The Gaussian time loss (Jue) brings no overall gain.** Compared with decoder-only, which differs only by the
+  loss, it is equal on N20EMv2, CSD English and Opencpop, worse on CSD Korean (−0.015 COnP) and ISMIR2014 (−0.022),
+  and better on TONAS (+0.019, where it ties the full fine-tune), all three significant after Holm correction. It
+  makes precise starts less precise (starts within 20 ms on N20EMv2: 82.8% → 75.5%), and the late starts on CSD
+  English it was aimed at are 50–100 ms off, too far for σ = 20 ms. Details in
+  [gaussian_loss_results.md](outputs/fine_tuning/gaussian_loss_results.md) and point 8 of
+  [fine_tuning_results.md](outputs/fine_tuning/fine_tuning_results.md).
 - **The gains also hold on a public benchmark that none of the models saw:** ISMIR2014 (38 melodies by untrained
   singers, 14 of them are children). There the gain is significant for every fine-tune (paired Wilcoxon,
   Holm-corrected). On CSD English (20 songs) it's not: +0.053 COnP for the full fine-tune, Holm p = 0.12.
@@ -94,6 +102,7 @@ ISMIR2014, with the three published systems scored by our same script (COn / COn
 | Basic Pitch (Spotify, 2022) | 0.593 | 0.524 | 0.345 |
 | YourMT3+ baseline | 0.879 | 0.707 | 0.465 |
 | Decoder only | 0.909 | 0.755 | 0.590 |
+| Decoder only + Gaussian time loss | 0.882 | 0.733 | 0.583 |
 | Full fine-tune | **0.915** | **0.780** | **0.644** |
 
 Basic Pitch is below the YourMT3+ baseline on all 6 test sets (for example COnP 0.371 against 0.722 on N20EMv2).
@@ -252,7 +261,7 @@ dataset entries at the end of its `data_presets.py`. Everything else is in our o
 | A training script in place of YourMT3+'s `train.py`: CSV logging instead of Weights & Biases (which crashes), Windows data workers, absolute paths | `08_train.py` | `train.py` does not run on our setup |
 | LoRA on the 124 attention layers (encoder and decoder), merged into the weights after training | `08_train.py` | H1: train few weights |
 | Decoder-only fine-tune: spectrogram, pre-encoder and encoder frozen (BatchNorm too) | `08_train.py --variant decoder` | H1: how much comes from the decoder |
-| Gaussian time loss (Jue): for the 206 time ("shift") tokens the one-hot target becomes a Gaussian over the neighbouring shift ids (σ = 2 steps = 20 ms), so a note start 10 ms off costs less than one 500 ms off; other tokens keep the usual cross-entropy. Swapped in by wrapping the model's `forward`, YourMT3+'s files unchanged | `08_train.py --variant decoder_gauss`, checked by `tests/test_gaussian_loss.py` | our own change to the decoder's training loss, aimed at note starts that are off |
+| Gaussian time loss (Jue): for the 206 time ("shift") tokens the one-hot target becomes a Gaussian over the neighbouring shift ids (σ = 2 steps = 20 ms), so a note start 10 ms off costs less than one 500 ms off; other tokens keep the usual cross-entropy. Swapped in by wrapping the model's `forward`, YourMT3+'s files unchanged | `08_train.py --variant decoder_gauss`, checked by `tests/test_gaussian_loss.py`; compared with decoder-only by `tools/gauss_comparison.py` | our own change to the decoder's training loss, aimed at note starts that are off |
 | Best checkpoint chosen on N20EMv2 valid, every 2,000 steps | `08_train.py` | no choices made on a test set |
 | LoRA with the adapters kept separate (not merged) | `09_unmerged_lora.py` | H2: what merging saves |
 | `--singing-only`: the decoder runs only channel 11 (singing) of its 13 instrument channels, by passing only that channel's encoder output (13x fewer rows, 13x less KV cache, identical notes) | `05_transcribe.py`, checked by `tests/test_decoding.py` | H2: don't compute the 12 channels 06 throws away |
@@ -378,7 +387,9 @@ for v in lora4 lora16 decoder full; do
 done
 ```
 The Gaussian time loss (Jue) is trained and scored the same way, with `--variant decoder_gauss` (run name
-`decoder_gauss`); it differs from `decoder` only by the loss, so the two can be compared directly.
+`decoder_gauss`, checkpoint `g8_decoder_gauss@best.ckpt`); it differs from `decoder` only by the loss, so the two
+can be compared directly. Add `ismir2014_test` to the test sets, then compare with
+`.venv/Scripts/python.exe tools/gauss_comparison.py` (→ `outputs/fine_tuning/gaussian_loss_results.md`).
 The overfit test (a check of the pipeline on 20 clips) is explained in
 [outputs/overfit_test/overfit_test_results.md](outputs/overfit_test/overfit_test_results.md).
 
@@ -408,6 +419,7 @@ it's tried once more, if it's already scored it's skipped, and the progress goes
 .venv/Scripts/python.exe tools/edits_summary.py                             # edits per minute, rule tests
 .venv/Scripts/python.exe tools/piece_borders.py                             # errors at the 2.048 s piece borders
 .venv/Scripts/python.exe tools/korean_forgetting.py                         # why Korean gets worse after fine-tuning
+.venv/Scripts/python.exe tools/gauss_comparison.py                          # Gaussian time loss vs decoder-only
 .venv/Scripts/python.exe tools/error_examples.py                            # piano-roll examples per error type, vibrato and slides
 # overlapping pieces: a run shifted by half a piece (for each test set), the two runs joined, then scored
 .venv/Scripts/python.exe scripts/05_transcribe.py --test-set csd_test2 --checkpoint g8_full@best.ckpt --shift 1.024 --run-name full_shift
@@ -489,6 +501,7 @@ line of every script says what it does.
     │   ├── piece_borders.py           errors at the 2.048 s piece borders                → outputs/error_analysis/
     │   ├── overlap_summary.py         normal vs shifted vs joined: COnP, missed notes    → outputs/error_analysis/overlap.md
     │   ├── korean_forgetting.py       start errors per model on CSD Korean vs English    → outputs/error_analysis/
+    │   ├── gauss_comparison.py        Gaussian time loss vs decoder-only, paired tests    → outputs/fine_tuning/
     │   ├── error_examples.py          piano rolls per error type, vibrato and slides     → outputs/error_analysis/
     │   ├── error_figures.py           figures 26 and 27                                  → outputs/final/figures/
     │   ├── listening_clips.py         clips around chosen notes, with midi (not in git)  → outputs/listening/
@@ -572,6 +585,7 @@ within 1 F1 point of our best model. The full plan is in [docs/proposal.pdf](doc
 | Smaller checkpoint | Done (`baseline_small`): 25–35% faster and as good on tests 1–3 | |
 | Not planned | KV cache on and off, merged against unmerged LoRA, singing-only and constrained decoding, skipping quiet pieces | to understand where the decoding time goes, and to make it faster for singing |
 | H2 goal: within 1 F1 point of the best model | Met: the "fast" setting takes 0.89 s per minute of audio against 2.15 s, with COnP 0.791 against 0.787 | |
+| Not planned: a change to the decoder (midterm feedback) | Gaussian time loss (soft targets on the time tokens), trained on 12 Dec as a decoder-only run: no overall gain (worse on CSD Korean and ISMIR2014, better on TONAS) | a negative result we report as it is |
 | H1 expectation: gains on all test sets, most on the ones far from pop | Partly wrong: clear gains on English singing and on ISMIR2014, but Korean gets slightly worse (except decoder-only) and TONAS barely changes | the model learns the timing of our English training songs |
 
 ## Common problems

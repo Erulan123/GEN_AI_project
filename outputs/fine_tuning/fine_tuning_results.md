@@ -1,6 +1,6 @@
 # Fine-tuning results (H1) and speed settings on the fine-tuned models (H2)
 
-Trained on 3–4 Dec 2026 and tested on 4 Dec by Erulan; speed settings run on 7 Dec. The decoder-only fine-tune was added on 9 Dec, after the midterm feedback (focus on the decoder). These are the fine-tuning rows of our results matrix. Figures: `notebooks/04_fine_tuning.ipynb` (PNG files in `figures/`).
+Trained on 3–4 Dec 2026 and tested on 4 Dec by Erulan; speed settings run on 7 Dec. The decoder-only fine-tune was added on 9 Dec, after the midterm feedback (focus on the decoder). The Gaussian time loss (decoder-only with Jue's loss) was trained on 12 Dec by Erulan and tested on all 6 test sets the same day (see the last section). These are the fine-tuning rows of our results matrix. Figures: `notebooks/04_fine_tuning.ipynb` (PNG files in `figures/`).
 
 ## Setup
 - **Start:** the official YourMT3+ `YPTF.MoE+Multi (noPS)` checkpoint, the same for all four variants.
@@ -19,7 +19,10 @@ Trained on 3–4 Dec 2026 and tested on 4 Dec by Erulan; speed settings run on 7
 | LoRA rank 4 | 290,816 (0.6%) | 71 min | 8.7 GB | step 8,000 | 0.722 |
 | LoRA rank 16 | 1,163,264 (2.4%) | 71 min | 8.8 GB | step 6,000 | 0.726 |
 | Decoder only | 25,920,000 (55%) | 56 min | 7.6 GB | step 6,000 | 0.712 |
+| Decoder only + Gaussian time loss | 25,920,000 (55%) | 51 min | not sent | step 6,000 | 0.710 |
 | Full fine-tune | 46,548,608 | 91 min | 11.7 GB | step 8,000 | 0.735 |
+
+The Gaussian-loss row is from Erulan's run (only `best.ckpt` was shared, so there is no `train_log.csv` or `run_info.json` for it); rescoring that `best.ckpt` on valid on another GPU gives COnP 0.711 (`outputs/decoder_gauss/valid/best/`).
 
 All four reach their best validation score between step 6,000 and 8,000 and then stay flat or drop slightly, so 10,000 steps was enough. The baseline was not scored on the validation set.
 
@@ -71,6 +74,28 @@ All four reach their best validation score between step 6,000 and 8,000 and then
    - The **note-start timing** improves much less (CSD English: onset errors 18.7% → 16.6%; full: 13.4%) and so do **note ends** (COnPOff on N20EMv2: 0.70 against 0.75). Where notes start and end is heard in the audio, so it needs the encoder.
    - It is the **only variant that doesn't lose on Korean** (COnP 0.830 against 0.826; onset errors unchanged at 12.6%, against 15.8% with full). So the timing that doesn't carry over to Korean is learned in the encoder.
    - It trains in 56 min with 7.6 GB, against 91 min and 11.7 GB for the full fine-tune: no gradients go through the encoder.
+
+## Gaussian time loss (decoder only + soft time targets)
+
+Jue's change to the decoder's training loss (`08_train.py --variant decoder_gauss`): for the 206 time ("shift") tokens, the one-hot target of the cross-entropy becomes a Gaussian over the neighbouring shift ids (σ = 2 steps = 20 ms), so a note start 10 ms off costs less than one 500 ms off. Everything else is as the decoder-only run above (same start, frozen encoder, data, steps, lr, checkpoint choice on valid), so the comparison with decoder-only isolates the loss. Trained by Erulan on 12 Dec (51 min, best checkpoint step 6,000), tested on the 6 test sets with 05 and 06 (`outputs/decoder_gauss/`). Full tables, paired Wilcoxon tests (Holm over the 6 test sets) and start-error statistics: [`gaussian_loss_results.md`](gaussian_loss_results.md) (`tools/gauss_comparison.py`).
+
+**COnP F1, decoder only → Gaussian loss** (bold: significant after Holm):
+
+| Test set | COnP | Onset > 50 ms off | Starts within 20 ms (matched notes) |
+|---|---|---|---|
+| 1. N20EMv2 | 0.780 → 0.779 | 4.0 → 4.0% | 82.8 → 75.5% |
+| 2. CSD English | 0.762 → 0.756 | 16.6 → 16.0% | 50.1 → 50.5% |
+| 3. CSD Korean | 0.830 → **0.814** (p_holm 0.004) | 12.6 → **13.9%** | 48.7 → 46.3% |
+| 4. TONAS | 0.307 → **0.325** (p_holm 0.036) | 7.8 → **6.9%** | 50.7 → 51.7% |
+| Opencpop | 0.719 → 0.713 | 15.2 → 15.7% | 61.8 → 53.1% |
+| ISMIR2014 | 0.755 → **0.733** (p_holm 0.019) | 6.1 → **8.3%** | 63.0 → 56.0% |
+
+8. **The Gaussian time loss brings no overall gain.** On N20EMv2 valid it ties decoder-only (COnP 0.710 against 0.712), and on the test sets it is equal on N20EMv2, CSD English and Opencpop, worse on CSD Korean (−0.015) and ISMIR2014 (−0.022), and better on TONAS (+0.019). Each of these three differences is significant after Holm correction.
+   - **It makes precise starts less precise.** The share of matched notes that start within 20 ms of the label drops on N20EMv2 (82.8 → 75.5%), Opencpop (61.8 → 53.1%) and ISMIR2014 (63.0 → 56.0%), and the median start error grows by 3–6 ms there. With a target 20 ms wide, the model learns a wider distribution over the time tokens, and its most likely token is no longer always the exact one. Where many starts were already within a few steps of the label, this costs more than it gains. On ISMIR2014 and Korean, where the starts were already a bit early (median −14 and −2 ms), they also move earlier (−16 and −8 ms), and more of them cross the 50 ms limit.
+   - **It helps on flamenco.** On TONAS (flamenco, where decoder-only had 54% merged notes), 76.5 → 80.7% of the matched starts fall within 50 ms, merged notes drop 54.2 → 52.9%, and COnP and COnPOff reach the full fine-tune (0.325 / 0.198 against 0.325 / 0.197) with a frozen encoder. Probably because a soft target rewards a start 2–3 steps off, where one-hot cross-entropy treats it like one 100 steps off; on flamenco, where the onsets are hard to hear, that pulls more starts inside 50 ms.
+   - **It doesn't fix what it was aimed at.** The largest start error, on CSD English (16.6% of the notes more than 50 ms off), stays the same (16.0%, n.s.). Those starts are a median 66 ms off (89% of them 50–100 ms, 84% late: the label starts when the voice leaves the old pitch, the model when it reaches the new one, see [`error_examples.md`](../error_analysis/error_examples.md)). That is 2.5–5 σ from the label, where the Gaussian target is almost zero, so the loss treats them like the one-hot loss does.
+   - **For the report:** our own change to a course objective (lecture 4, cross-entropy with a soft target), with a negative result on 5 of 6 test sets and a gain on flamenco. A smaller σ (e.g. 1 step) or a loss that weighs only the far-off starts would be the next things to try. The label errors in ISMIR2014 hit both models the same way, so the comparison between them holds there even if the absolute scores are less reliable.
+   - Caveat: decoder-only was tested on an RTX 5080, the Gaussian loss on an RTX 3050 Ti. Rescoring the same checkpoint on two GPUs moved COnP on valid by 0.001 (0.710 → 0.711), far below the differences above.
 
 ## Speed settings on the fine-tuned models (H2)
 
@@ -136,6 +161,7 @@ The full fine-tune with INT8 on the CPU was also run on N20EMv2 test: COnP 0.800
 ```
 outputs/
 ├── lora4/, lora16/, decoder/, full/   one folder per fine-tuned model
+├── decoder_gauss/                 the Gaussian time loss: valid/best/ and the 6 test sets (only best.ckpt was shared, so no run_info.json, train_log.csv or valid_scores.csv)
 │   ├── run_info.json              settings, trained parameters, training time, best checkpoint
 │   ├── train_log.csv              training loss every 5 steps
 │   ├── valid_scores.csv           scores on N20EMv2 valid at each checkpoint
@@ -146,6 +172,7 @@ outputs/
 ├── speed/<run>/csd_test2/      the decoder speed runs of 9 Dec (KV cache, unmerged LoRA, CPU, INT8)
 └── fine_tuning/
     ├── fine_tuning_results.md     this file
+    ├── gaussian_loss_results.md   Gaussian time loss vs decoder-only (and .csv), from tools/gauss_comparison.py
     └── figures/                   10 to 15, from notebooks/04_fine_tuning.ipynb
 ```
 The checkpoints are not in git (188–561 MB each). They are in `yourmt3/amt/logs/2024/g8_<variant>/checkpoints/` on Erulan's computer.

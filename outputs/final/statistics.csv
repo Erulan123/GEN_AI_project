@@ -14,6 +14,9 @@ n20emv2_test,lora16,COnPOff_F1,18,0.7279,0.6987,0.7592
 n20emv2_test,decoder,COn_F1,18,0.9082,0.8908,0.9249
 n20emv2_test,decoder,COnP_F1,18,0.7804,0.7486,0.8115
 n20emv2_test,decoder,COnPOff_F1,18,0.7009,0.6656,0.7351
+n20emv2_test,decoder_gauss,COn_F1,18,0.9055,0.8873,0.9243
+n20emv2_test,decoder_gauss,COnP_F1,18,0.7786,0.7468,0.8096
+n20emv2_test,decoder_gauss,COnPOff_F1,18,0.7049,0.6729,0.7366
 n20emv2_test,full,COn_F1,18,0.93,0.9158,0.9442
 n20emv2_test,full,COnP_F1,18,0.8089,0.7843,0.8331
 n20emv2_test,full,COnPOff_F1,18,0.7492,0.7238,0.7749
@@ -38,6 +41,9 @@ csd_test2,lora16,COnPOff_F1,20,0.6356,0.5651,0.6995
 csd_test2,decoder,COn_F1,20,0.7939,0.756,0.832
 csd_test2,decoder,COnP_F1,20,0.7619,0.7214,0.8045
 csd_test2,decoder,COnPOff_F1,20,0.5841,0.5178,0.6514
+csd_test2,decoder_gauss,COn_F1,20,0.7883,0.7432,0.8293
+csd_test2,decoder_gauss,COnP_F1,20,0.7557,0.7094,0.7999
+csd_test2,decoder_gauss,COnPOff_F1,20,0.5832,0.5134,0.6526
 csd_test2,full,COn_F1,20,0.8144,0.7726,0.8536
 csd_test2,full,COnP_F1,20,0.7872,0.7451,0.8288
 csd_test2,full,COnPOff_F1,20,0.6451,0.5675,0.7172
@@ -62,6 +68,9 @@ csd_test3,lora16,COnPOff_F1,98,0.6245,0.6043,0.6451
 csd_test3,decoder,COn_F1,98,0.8501,0.8302,0.8686
 csd_test3,decoder,COnP_F1,98,0.8297,0.8101,0.8478
 csd_test3,decoder,COnPOff_F1,98,0.6273,0.6077,0.6469
+csd_test3,decoder_gauss,COn_F1,98,0.8328,0.8122,0.8522
+csd_test3,decoder_gauss,COnP_F1,98,0.8143,0.7943,0.8334
+csd_test3,decoder_gauss,COnPOff_F1,98,0.6329,0.6132,0.6528
 csd_test3,full,COn_F1,98,0.8139,0.7904,0.8362
 csd_test3,full,COnP_F1,98,0.7961,0.7733,0.8178
 csd_test3,full,COnPOff_F1,98,0.6326,0.6102,0.6559
@@ -86,6 +95,9 @@ tonas_test,lora16,COnPOff_F1,72,0.1647,0.1418,0.1895
 tonas_test,decoder,COn_F1,72,0.5182,0.4859,0.5496
 tonas_test,decoder,COnP_F1,72,0.3065,0.274,0.3397
 tonas_test,decoder,COnPOff_F1,72,0.1799,0.1559,0.2054
+tonas_test,decoder_gauss,COn_F1,72,0.5493,0.5182,0.5791
+tonas_test,decoder_gauss,COnP_F1,72,0.3254,0.2913,0.3599
+tonas_test,decoder_gauss,COnPOff_F1,72,0.1984,0.1708,0.2274
 tonas_test,full,COn_F1,72,0.5685,0.537,0.5999
 tonas_test,full,COnP_F1,72,0.3249,0.2935,0.3574
 tonas_test,full,COnPOff_F1,72,0.1967,0.1717,0.224
@@ -110,6 +122,9 @@ opencpop_test,lora16,COnPOff_F1,206,0.5042,0.4739,0.5344
 opencpop_test,decoder,COn_F1,206,0.7668,0.7422,0.7908
 opencpop_test,decoder,COnP_F1,206,0.7188,0.6908,0.7462
 opencpop_test,decoder,COnPOff_F1,206,0.4988,0.4677,0.5304
+opencpop_test,decoder_gauss,COn_F1,206,0.7622,0.7388,0.7844
+opencpop_test,decoder_gauss,COnP_F1,206,0.7134,0.6863,0.74
+opencpop_test,decoder_gauss,COnPOff_F1,206,0.5141,0.4838,0.5445
 opencpop_test,full,COn_F1,206,0.7464,0.7214,0.7708
 opencpop_test,full,COnP_F1,206,0.6987,0.6692,0.7273
 opencpop_test,full,COnPOff_F1,206,0.545,0.5151,0.5752
@@ -143,6 +158,9 @@ ismir2014_test,lora16,COnPOff_F1,38,0.6276,0.5918,0.6631
 ismir2014_test,decoder,COn_F1,38,0.9094,0.8984,0.9205
 ismir2014_test,decoder,COnP_F1,38,0.7555,0.7346,0.7781
 ismir2014_test,decoder,COnPOff_F1,38,0.5902,0.5594,0.622
+ismir2014_test,decoder_gauss,COn_F1,38,0.8824,0.8637,0.8993
+ismir2014_test,decoder_gauss,COnP_F1,38,0.7334,0.7107,0.7561
+ismir2014_test,decoder_gauss,COnPOff_F1,38,0.5825,0.5557,0.6109
 ismir2014_test,full,COn_F1,38,0.9152,0.9005,0.9293
 ismir2014_test,full,COnP_F1,38,0.7802,0.757,0.8037
 ismir2014_test,full,COnPOff_F1,38,0.6436,0.6076,0.6797

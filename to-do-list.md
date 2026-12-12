@@ -73,7 +73,7 @@ Share of reference notes, baseline → full fine-tune (from `06_score.py`):
 
 | Error                          | N20EMv2      | CSD English  | TONAS        | Fix                                | Priority |
 | ------------------------------ | ------------ | ------------ | ------------ | ---------------------------------- | -------- |
-| Note start more than 50 ms off | 5.6 → 3.0%   | 18.7 → 13.4% | 9.9 → 5.6%   | onset snapping, Gaussian time loss | 🔴 / 🟠   |
+| Note start more than 50 ms off | 5.6 → 3.0%   | 18.7 → 13.4% | 9.9 → 5.6%   | onset snapping, Gaussian time loss (both tried, no overall gain) | 🔴 / 🟠   |
 | Two notes merged into one      | 6.3 → 4.9%   | 6.3 → 5.8%   | 45.6 → 54.1% | split rule                         | 🔴       |
 | Wrong pitch                    | 12.4 → 10.5% | 2.9 → 2.7%   | 13.0 → 10.7% | pYIN check                         | 🟠        |
 | Missed note                    | 2.5 → 2.3%   | 2.0 → 2.0%   | 13.8 → 12.0% | mostly fixed by fine-tuning        | 🟢        |
@@ -115,8 +115,8 @@ There are no octave errors (0.0% everywhere), so they need no rule.
   - [x] Find the time tokens: 206 "shift" tokens, one per 10 ms, with ids next to each other. Their id range comes from the codec's `event_type_range("shift")` in `utils/event_codec.py` (15 min).
   - [x] In `08_train.py`, write `gaussian_targets(labels, sigma)`. Each shift-token label becomes a small Gaussian over the neighbouring shift ids (sigma = 2 steps = 20 ms, summing to 1). Every other label stays one-hot, and padding stays ignored (\~1 h).
   - [x] Swap the loss without editing YourMT3+'s files: wrap `YourMT3.forward` so the loss is −sum(target × log\_softmax(logits)), the same way script 05 swaps in its own decoding loop for `--no-kv-cache`. Add `--variant decoder_gauss`: decoder-only plus the new loss (\~1 h).
-  - [x] Test it: with a very small sigma, the new loss must equal the old one on a batch. Then run `08_train.py --variant decoder_gauss --quick` (32 steps) (\~1 h). Done: Jue's code merged into `08_train.py` (`--variant decoder_gauss`) on 12 Dec, 8 tests in `tests/test_gaussian_loss.py` pass; the `--quick` run is still to do on a machine with the training environment.
-  - [ ] Erulan: train it (\~1 h), run 05 and 06 on the 5 test sets (\~20 min), and compare onset errors, COn and COnP with decoder-only.
+  - [x] Test it: with a very small sigma, the new loss must equal the old one on a batch. Then run `08_train.py --variant decoder_gauss --quick` (32 steps) (\~1 h). Done: Jue's code merged into `08_train.py` (`--variant decoder_gauss`) on 12 Dec, 8 tests in `tests/test_gaussian_loss.py` pass; the `--quick` run was done by Erulan on 12 Dec before the real run.
+  - [x] Erulan: train it (\~1 h), run 05 and 06 on the 5 test sets (\~20 min), and compare onset errors, COn and COnP with decoder-only. Done 12 Dec: Erulan trained it (51 min, best checkpoint step 6,000, valid COnP 0.710 against 0.712 for decoder-only); Jue ran CSD English, CSD Korean and ISMIR2014, and Elise ran all 6 test sets with the checkpoint in `yourmt3/amt/logs/2024/g8_decoder_gauss/checkpoints/best.ckpt` (sha256 9344…f939) → `outputs/decoder_gauss/`. Compared by `tools/gauss_comparison.py` → `outputs/fine_tuning/gaussian_loss_results.md`, written up as point 8 of `fine_tuning_results.md` and in the README. **No overall gain:** COnP equal on N20EMv2 (0.780 → 0.779), CSD English (0.762 → 0.756) and Opencpop, worse on CSD Korean (0.830 → 0.814, p_holm 0.004) and ISMIR2014 (0.755 → 0.733, p_holm 0.019), better on TONAS (0.307 → 0.325, p_holm 0.036, equal to the full fine-tune). It makes precise starts less precise (within 20 ms on N20EMv2: 82.8 → 75.5%), and the CSD English late starts it was aimed at are 50–100 ms off, too far for σ = 20 ms.
 
 ### Merged notes (largest error on TONAS)
 
@@ -208,6 +208,8 @@ Decision for today: do one of these two, not both.
 | DPO: the label is the preferred answer, the model's own wrong transcription is the rejected one | Lecture 6 DPO slides, RLHF lab  | \~10–12 h code + run   | higher: new training loss and pairs to build, gain unknown         |
 
 With 2 days each, the Gaussian time loss is the safer choice. If it brings no gain, report that honestly: the adaptation still counts, but "solid gains" is what separates 9–10 from 7–8.
+
+Outcome (12 Dec): the Gaussian time loss was chosen and trained. It brings no overall gain (worse on CSD Korean and ISMIR2014, better on TONAS, equal elsewhere; point 8 of `fine_tuning_results.md`), so it goes in the report as a negative result with its explanation.
 
 ## Report and presentation
 

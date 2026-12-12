@@ -25,7 +25,6 @@ import mir_eval
 import numpy as np
 import pretty_midi
 
-
 # ----------------------------------------------------------------------------
 # 1. FORMAT SELECTOR: which kind of file did we get as input?
 # ----------------------------------------------------------------------------

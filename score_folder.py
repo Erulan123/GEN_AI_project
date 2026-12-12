@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 
 from count_errors import ERROR_TYPES, count_errors
-from score import list_json_songs, load_notes, read_json, clean_notes, score, select_format
+from score import clean_notes, list_json_songs, load_notes, read_json, score, select_format
 
 READABLE = {".mid", ".midi", ".csv", ".json"}
 

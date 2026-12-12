@@ -1,4 +1,4 @@
-"""fine-tunes YourMT3+ on our data with LoRA, decoder only or full fine-tuning"""
+"""fine-tunes YourMT3+ on our data with LoRA, decoder only (optionally with the Gaussian time loss) or full fine-tuning"""
 
 import argparse
 import importlib
@@ -33,6 +33,9 @@ VARIANTS = {
                "args": REAL_RUN + ["-o", "AdamW", "-lr", "2e-4"]},
     "decoder": {"dataset": "g8", "experiment": "g8_decoder", "lora_rank": None, "freeze_encoder": True,
                 "args": REAL_RUN + ["-lr", "1e-4"]},
+    # Jue: same as "decoder", only the loss differs, so the two runs can be compared directly
+    "decoder_gauss": {"dataset": "g8", "experiment": "g8_decoder_gauss", "lora_rank": None, "freeze_encoder": True,
+                      "gauss_sigma": 2.0, "args": REAL_RUN + ["-lr", "1e-4"]},
     "full": {"dataset": "g8", "experiment": "g8_full", "lora_rank": None,
              "args": REAL_RUN + ["-lr", "1e-4"]},
     "overfit": {"dataset": "csd_debug", "experiment": "csd_overfit", "lora_rank": None, "output": "overfit_test",
@@ -107,6 +110,65 @@ def freeze_encoder(model: nn.Module) -> int:
             parameter.requires_grad = False
             frozen += parameter.numel()
     return frozen
+
+
+# Gaussian time loss (Jue). YourMT3+ trains with one-hot cross-entropy, so a note start 10 ms off costs as
+# much as one 500 ms off. For the 206 "shift" (time) tokens only, the target becomes a Gaussian over the
+# neighbouring shift ids (sigma in 10 ms steps, summing to 1): loss = -sum(target * log_softmax(logits)).
+# Other tokens stay one-hot, pad stays ignored; with a tiny sigma it is exactly YourMT3+'s loss.
+
+PAD_ID = 0
+
+
+def gaussian_weights(labels: torch.Tensor, shift_min: int, shift_max: int, sigma: float) -> torch.Tensor:
+    ids = torch.arange(shift_min, shift_max + 1, device=labels.device)
+    distance = (ids[None, :] - labels[:, None]).float()
+    weights = torch.exp(-0.5 * (distance / sigma) ** 2)
+    return weights / weights.sum(dim=-1, keepdim=True)
+
+
+def gaussian_targets(labels: torch.Tensor, vocab_size: int, shift_min: int, shift_max: int,
+                     sigma: float) -> torch.Tensor:
+    flat = labels.reshape(-1)
+    targets = nn.functional.one_hot(flat.clamp(min=0), vocab_size).float()
+    rows = ((flat >= shift_min) & (flat <= shift_max)).nonzero().squeeze(1)
+    shift_ids = torch.arange(shift_min, shift_max + 1, device=labels.device)
+    targets[rows] = 0.0
+    targets[rows[:, None], shift_ids[None, :]] = gaussian_weights(flat[rows], shift_min, shift_max, sigma)
+    targets[flat == PAD_ID] = 0.0
+    return targets.reshape(*labels.shape, vocab_size)
+
+
+def gaussian_time_loss(logits: torch.Tensor, labels: torch.Tensor, shift_min: int, shift_max: int,
+                       sigma: float) -> torch.Tensor:
+    log_probs = nn.functional.log_softmax(logits.float(), dim=-1).reshape(-1, logits.size(-1))
+    labels = labels.reshape(-1)
+    keep = labels != PAD_ID
+    log_probs, labels = log_probs[keep], labels[keep]
+
+    token_loss = -log_probs.gather(1, labels[:, None]).squeeze(1)
+    rows = ((labels >= shift_min) & (labels <= shift_max)).nonzero().squeeze(1)
+    if rows.numel():
+        weights = gaussian_weights(labels[rows], shift_min, shift_max, sigma)
+        shift_log_probs = log_probs[rows][:, shift_min:shift_max + 1]
+        token_loss[rows] = -(weights * shift_log_probs).sum(dim=-1)
+    return token_loss.mean()
+
+
+def use_gaussian_time_loss(model: nn.Module, sigma: float) -> tuple[int, int]:
+    # wraps model.forward instead of editing YourMT3+'s files: Lightning's training_step uses its ["loss"]
+    shift_min, shift_max = model.task_manager.tokenizer.codec.event_type_range("shift")
+    original_forward = model.forward
+
+    def forward(x, target_tokens, **kwargs):
+        output = original_forward(x, target_tokens, **kwargs)
+        labels = target_tokens.squeeze(1) if target_tokens.shape[1] == 1 else target_tokens
+        output["loss"] = gaussian_time_loss(output["logits"], labels, shift_min, shift_max, sigma)
+        return output
+
+    model.forward = forward
+    print(f"Gaussian time loss: shift ids {shift_min}-{shift_max}, sigma {sigma} steps ({10 * sigma:g} ms)")
+    return shift_min, shift_max
 
 
 def make_batchnorm_freezer():
@@ -251,6 +313,8 @@ def train(variant: dict, experiment: str, train_args: list[str], checkpoints: Pa
     encoder_frozen = variant.get("freeze_encoder", False)
     if encoder_frozen:
         print(f"Encoder side frozen: {freeze_encoder(model):,} weights")
+    if variant.get("gauss_sigma"):
+        use_gaussian_time_loss(model, variant["gauss_sigma"])
     trained = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
     print(f"LoRA layers: {lora_layers}. Trained parameters: {trained:,} of {total:,} ({100 * trained / total:.2f}%)")
@@ -329,6 +393,7 @@ def main() -> None:
         "train_args": train_args,
         "seed": cli.seed,
         "lora_rank": variant["lora_rank"],
+        "gauss_sigma_steps": variant.get("gauss_sigma"),
         **numbers,
         "gpu": torch.cuda.get_device_name(0),
         "checkpoint": (checkpoints / "last.ckpt").relative_to(PROJECT).as_posix(),

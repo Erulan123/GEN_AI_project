@@ -176,6 +176,7 @@ def load_model(model: str, checkpoint: str | None = None, precision: str = "fp32
     loaded = loaded.to(device).eval()
 
     if precision == "int8":
+        # dynamic INT8 quantization of the nn.Linear layers (Jue, H2)
         engines = torch.backends.quantized.supported_engines
         arm = platform.machine().lower() in ("arm64", "aarch64")
         torch.backends.quantized.engine = "qnnpack" if arm and "qnnpack" in engines else "fbgemm" if "fbgemm" in engines else engines[-1]

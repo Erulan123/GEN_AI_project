@@ -268,6 +268,8 @@ dataset entries at the end of its `data_presets.py`. Everything else is in our o
 | Post-processing with the singing audio: split rule, onset snapping, delete rule, merge rule, pYIN pitch check, other instruments as singing; tuned on N20EMv2 valid, all off by default | `12_postprocess.py`, `tools/tune_postprocess.py`, checked by `tests/test_postprocess.py` | can rules on the audio fix each error type? |
 | "Edits per minute of audio": the corrections a user needs to fix a transcription by hand | `06_score.py`, `tools/edits_summary.py`, checked by `tests/test_scoring.py` | one number for the project goal |
 | Errors at the 2.048 s piece borders; listening clips around chosen notes | `tools/piece_borders.py`, `tools/listening_clips.py`, `tools/error_figures.py` | is cutting the audio a cause of errors? |
+| Why CSD Korean gets worse after fine-tuning: direction and size of the start errors per model | `tools/korean_forgetting.py` → `outputs/error_analysis/korean_forgetting.md` | forgetting (lecture 8): which weights change matters |
+| Piano-roll examples of each error type with the sung pitch (pYIN); vibrato and slides in split and wrong-pitch notes | `tools/error_examples.py` → `outputs/error_analysis/error_examples.md`, `vibrato_slides_full.md` | the cause of each error type |
 | Overlapping pieces: `--shift` (silence before the audio, notes moved back) and joining a normal and a shifted run away from the borders | `05_transcribe.py`, `13_overlap.py`, `tools/overlap_summary.py`, checked by `tests/test_overlap.py` | do the notes missed at the borders come back without retraining? |
 
 The code was written with help from Claude Code (Anthropic); the git history shows who changed what.
@@ -405,6 +407,8 @@ it's tried once more, if it's already scored it's skipped, and the progress goes
 .venv/Scripts/python.exe tools/tune_postprocess.py --tune-extra --check-extra --pitch-agreement   # the 11 Dec rules
 .venv/Scripts/python.exe tools/edits_summary.py                             # edits per minute, rule tests
 .venv/Scripts/python.exe tools/piece_borders.py                             # errors at the 2.048 s piece borders
+.venv/Scripts/python.exe tools/korean_forgetting.py                         # why Korean gets worse after fine-tuning
+.venv/Scripts/python.exe tools/error_examples.py                            # piano-roll examples per error type, vibrato and slides
 # overlapping pieces: a run shifted by half a piece (for each test set), the two runs joined, then scored
 .venv/Scripts/python.exe scripts/05_transcribe.py --test-set csd_test2 --checkpoint g8_full@best.ckpt --shift 1.024 --run-name full_shift
 .venv/Scripts/python.exe scripts/13_overlap.py                              # full + full_shift → outputs/full_overlap/
@@ -484,6 +488,8 @@ line of every script says what it does.
     │   ├── edits_summary.py           edits per minute of audio, tests of the rules      → outputs/final/, outputs/postprocess/
     │   ├── piece_borders.py           errors at the 2.048 s piece borders                → outputs/error_analysis/
     │   ├── overlap_summary.py         normal vs shifted vs joined: COnP, missed notes    → outputs/error_analysis/overlap.md
+    │   ├── korean_forgetting.py       start errors per model on CSD Korean vs English    → outputs/error_analysis/
+    │   ├── error_examples.py          piano rolls per error type, vibrato and slides     → outputs/error_analysis/
     │   ├── error_figures.py           figures 26 and 27                                  → outputs/final/figures/
     │   ├── listening_clips.py         clips around chosen notes, with midi (not in git)  → outputs/listening/
     │   ├── count_programs.py          which instruments the models wrote

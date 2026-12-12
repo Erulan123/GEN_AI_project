@@ -63,7 +63,7 @@ This part is done. We trained the official model further on our 8.3 h of singing
 - [x] Training script 08 with all four variants, best checkpoint chosen on N20EMv2 valid.
 - [x] All four trained and scored on the 5 test sets.
 - [x] Comparison written up with figures 10–15 (`outputs/fine_tuning/fine_tuning_results.md`, notebook 04). This was Jue's task, and Erulan already did it.
-- [ ] 🟠 Jue: find out why Korean gets worse after fine-tuning. Note starts more than 50 ms off go from 12.6% to 15.8% with the full fine-tune. In the report, link it to forgetting from the post-training lecture and lab: the model loses part of what it knew while learning the new data. Decoder-only, with the encoder frozen, is the only variant that doesn't forget (\~30 min, no listening needed).
+- [x] 🟠 Jue: find out why Korean gets worse after fine-tuning. Note starts more than 50 ms off go from 12.6% to 15.8% with the full fine-tune. In the report, link it to forgetting from the post-training lecture and lab: the model loses part of what it knew while learning the new data. Decoder-only, with the encoder frozen, is the only variant that doesn't forget (\~30 min, no listening needed). Done (`tools/korean_forgetting.py`, `outputs/error_analysis/korean_forgetting.md`, point 3 of `fine_tuning_results.md`): fine-tuning moves every CSD note start about 10 ms earlier. That fixes English (baseline +15 ms late → +3 ms) but makes Korean early (0 → −10 ms; early starts 5.5% → 11.5%). It doesn't depend on note length, legato or pitch jump. Decoder-only moves Korean starts only −2 ms; LoRA, with adapters in the encoder, moves them as much as full. So *which* weights change matters more than how many. The report link to lecture 8 is still to write.
 
 ## Fixing each error type
 
@@ -103,7 +103,7 @@ There are no octave errors (0.0% everywhere), so they need no rule.
   - [x] Compare the error counts in each `scores.csv` with the full fine-tune without post-processing. The error a rule targets should go down, and the others shouldn't go up.
   - [x] If a rule makes another error type go up, change its setting or drop the rule, and say so in the report.
   - Result (all 6 test sets, `outputs/postprocess/rule_check.md`): onset snapping raises `onset_off` on 5 of 6 sets, and the split rule raises `split` on all 6, by about as much as it lowers `merged`. **Both rules are dropped** (team decision, 11 Dec): `12_postprocess.py` now changes nothing by default, and the report presents both as negative results. Details in `docs/postprocess_changes.md`.
-- [ ] 🟢 Jue: look at 3–4 piano-roll examples per error type and write down the cause (\~3 h). The existing figures are enough for the report.
+- [x] 🟢 Jue: look at 3–4 piano-roll examples per error type and write down the cause (\~3 h). The existing figures are enough for the report. Done (`tools/error_examples.py`, `outputs/error_analysis/error_examples.md`, figures in `outputs/error_analysis/examples/`). Late starts: the label starts a note when the voice leaves the previous pitch, the model when it arrives. Wrong pitch: short notes inside glides; the sung pitch matches the model, not the label, in 43–54%. Merged: repeated notes on the same pitch, and glides. Missed: notes just before a piece border. Fake: slivers at piece borders and passing pitches in slides.
 
 ### Note starts off (largest error on CSD English)
 
@@ -146,7 +146,7 @@ On N20EMv2 most wrong pitches are probably amateurs singing off the written note
 
 ### Vibrato and slides
 
-- [ ] 🟢 Jue: while looking at the piano rolls, note which split and wrong-pitch notes come from vibrato or slides. There is no separate count for these.
+- [x] 🟢 Jue: while looking at the piano rolls, note which split and wrong-pitch notes come from vibrato or slides. There is no separate count for these. Done, with a count over all notes (`outputs/error_analysis/vibrato_slides_full.md`): split and wrong-pitch notes have a slide about twice as often as correct notes on N20EMv2 and CSD (e.g. CSD English 60–71% against 28%). Vibrato goes with split notes, most on TONAS (41% against 18%).
 
 ## Speed and memory (H2)
 

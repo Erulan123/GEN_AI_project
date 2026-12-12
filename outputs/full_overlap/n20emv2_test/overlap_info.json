@@ -1,0 +1,101 @@
+{
+  "normal_run": "full",
+  "shifted_run": "full_shift",
+  "margin_s": 0.511984375,
+  "piece_s": 2.0479375,
+  "recordings": 18,
+  "notes_from_normal": 2728,
+  "notes_from_shifted": 2681,
+  "songs": [
+    {
+      "id": "1.19.a-17",
+      "notes_from_normal": 235,
+      "notes_from_shifted": 211
+    },
+    {
+      "id": "1.19.c-17",
+      "notes_from_normal": 213,
+      "notes_from_shifted": 236
+    },
+    {
+      "id": "1.21.a-4",
+      "notes_from_normal": 76,
+      "notes_from_shifted": 62
+    },
+    {
+      "id": "1.21.c-17",
+      "notes_from_normal": 217,
+      "notes_from_shifted": 213
+    },
+    {
+      "id": "1.22.a-17",
+      "notes_from_normal": 257,
+      "notes_from_shifted": 247
+    },
+    {
+      "id": "1.22.a-4",
+      "notes_from_normal": 96,
+      "notes_from_shifted": 85
+    },
+    {
+      "id": "1.24.a-4",
+      "notes_from_normal": 95,
+      "notes_from_shifted": 91
+    },
+    {
+      "id": "1.24.c-4",
+      "notes_from_normal": 92,
+      "notes_from_shifted": 91
+    },
+    {
+      "id": "1.25.a-17",
+      "notes_from_normal": 239,
+      "notes_from_shifted": 254
+    },
+    {
+      "id": "1.26.a-17",
+      "notes_from_normal": 211,
+      "notes_from_shifted": 227
+    },
+    {
+      "id": "1.26.a-4",
+      "notes_from_normal": 91,
+      "notes_from_shifted": 93
+    },
+    {
+      "id": "1.27.a-17",
+      "notes_from_normal": 220,
+      "notes_from_shifted": 222
+    },
+    {
+      "id": "1.27.a-4",
+      "notes_from_normal": 113,
+      "notes_from_shifted": 114
+    },
+    {
+      "id": "1.28.a-4",
+      "notes_from_normal": 70,
+      "notes_from_shifted": 67
+    },
+    {
+      "id": "2.12.b-4",
+      "notes_from_normal": 133,
+      "notes_from_shifted": 127
+    },
+    {
+      "id": "2.4.a-4",
+      "notes_from_normal": 73,
+      "notes_from_shifted": 62
+    },
+    {
+      "id": "2.5.a-4",
+      "notes_from_normal": 76,
+      "notes_from_shifted": 63
+    },
+    {
+      "id": "2.5.b-17",
+      "notes_from_normal": 221,
+      "notes_from_shifted": 216
+    }
+  ]
+}

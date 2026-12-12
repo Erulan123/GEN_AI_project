@@ -1,0 +1,371 @@
+{
+  "normal_run": "full",
+  "shifted_run": "full_shift",
+  "margin_s": 0.511984375,
+  "piece_s": 2.0479375,
+  "recordings": 72,
+  "notes_from_normal": 947,
+  "notes_from_shifted": 739,
+  "songs": [
+    {
+      "id": "01-D_AMairena",
+      "notes_from_normal": 18,
+      "notes_from_shifted": 14
+    },
+    {
+      "id": "02-D_ChanoLobato",
+      "notes_from_normal": 17,
+      "notes_from_shifted": 24
+    },
+    {
+      "id": "03-D_Chocolate",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 15
+    },
+    {
+      "id": "04-D_JAlmaden",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 10
+    },
+    {
+      "id": "05-D_JHeredia",
+      "notes_from_normal": 12,
+      "notes_from_shifted": 16
+    },
+    {
+      "id": "06-D_MSimon",
+      "notes_from_normal": 20,
+      "notes_from_shifted": 16
+    },
+    {
+      "id": "07-D_MVargas",
+      "notes_from_normal": 21,
+      "notes_from_shifted": 16
+    },
+    {
+      "id": "08-D_Naranjito",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 21
+    },
+    {
+      "id": "09-D_PdeLucia",
+      "notes_from_normal": 31,
+      "notes_from_shifted": 19
+    },
+    {
+      "id": "10-D_TalegondeCordoba",
+      "notes_from_normal": 25,
+      "notes_from_shifted": 19
+    },
+    {
+      "id": "11-D_TPabon",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 17
+    },
+    {
+      "id": "12-D_Turronero",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 10
+    },
+    {
+      "id": "14-D_AMairena",
+      "notes_from_normal": 20,
+      "notes_from_shifted": 12
+    },
+    {
+      "id": "16-D_JMerce",
+      "notes_from_normal": 13,
+      "notes_from_shifted": 10
+    },
+    {
+      "id": "18-D_DiegoClavel",
+      "notes_from_normal": 22,
+      "notes_from_shifted": 13
+    },
+    {
+      "id": "21-D_RafaelRomeroElGallina",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 12
+    },
+    {
+      "id": "24-M1_AMairena-Martinete",
+      "notes_from_normal": 12,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "25-M1_ChanoLobato-Martinete",
+      "notes_from_normal": 17,
+      "notes_from_shifted": 16
+    },
+    {
+      "id": "26-M1_Chocolate-Martinete",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "27-M1_JAlmaden-Martinete",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "28-M1_JHeredia-Martinete",
+      "notes_from_normal": 20,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "29-M1_MSimon-Martinete",
+      "notes_from_normal": 17,
+      "notes_from_shifted": 17
+    },
+    {
+      "id": "30-M1_MVargas-Martinete",
+      "notes_from_normal": 14,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "31-M1_Naranjito",
+      "notes_from_normal": 17,
+      "notes_from_shifted": 16
+    },
+    {
+      "id": "32-M1_PdeLucia",
+      "notes_from_normal": 19,
+      "notes_from_shifted": 18
+    },
+    {
+      "id": "33-M1_Talegon",
+      "notes_from_normal": 12,
+      "notes_from_shifted": 14
+    },
+    {
+      "id": "34-M1_TPabon",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 12
+    },
+    {
+      "id": "35-M1_Turronero",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "36-M1_AMairena",
+      "notes_from_normal": 13,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "37-M1_AntonioAgujetas",
+      "notes_from_normal": 12,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "38-M1_AntonioMairena",
+      "notes_from_normal": 12,
+      "notes_from_shifted": 14
+    },
+    {
+      "id": "39-M1_Chaqueta",
+      "notes_from_normal": 1,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "40-M1_CurroMairena",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 15
+    },
+    {
+      "id": "41-M1_DiegoClavel",
+      "notes_from_normal": 20,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "42-M1_DiegoRubichi",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 13
+    },
+    {
+      "id": "43-M1_ElChocolate",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "44-M1_ElIndioGitano",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "45-M1_ElNegrodelPuerto",
+      "notes_from_normal": 13,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "46-M1_EnriqueMorente",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "47-M1_JoseMendez",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "48-M1_JuanTalega",
+      "notes_from_normal": 11,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "49-M1_JuanTalega",
+      "notes_from_normal": 11,
+      "notes_from_shifted": 12
+    },
+    {
+      "id": "50-M1_JuanTalega",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 13
+    },
+    {
+      "id": "51-M1_JuanTalega",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "52-M1_ManueldeAngustias",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 9
+    },
+    {
+      "id": "53-M1_MiguelVargas",
+      "notes_from_normal": 14,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "54-M1_Mijitahijo",
+      "notes_from_normal": 13,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "56-M1_NinioGloria",
+      "notes_from_normal": 18,
+      "notes_from_shifted": 13
+    },
+    {
+      "id": "57-M1_PacoelLobo",
+      "notes_from_normal": 11,
+      "notes_from_shifted": 14
+    },
+    {
+      "id": "58-M1_PansequitoTriana",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "59-M1_Pedrosanz",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "61-M1_TioMollino",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "63-M2_AMairena",
+      "notes_from_normal": 14,
+      "notes_from_shifted": 12
+    },
+    {
+      "id": "64-M2_Barullo",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "65-M2_Chocolate",
+      "notes_from_normal": 11,
+      "notes_from_shifted": 9
+    },
+    {
+      "id": "66-M2_DAgujetas",
+      "notes_from_normal": 12,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "67-M2_EMorente",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 13
+    },
+    {
+      "id": "68-M2_ElChaqueta",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "69-M2_ElTorta",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "70-M2_ElZambo",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "71-M2_EnriqueSotoSordera",
+      "notes_from_normal": 14,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "72-M2_MAgujetas",
+      "notes_from_normal": 14,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "73-M2_MMairena",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "74-M2_MPoveda",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "75-M2_ManolilloelHerrao",
+      "notes_from_normal": 2,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "76-M2_MariaSolea",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 9
+    },
+    {
+      "id": "77-M2_Matrona",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "78-M2_NiniodeBarbate",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "79-M2_PSanz",
+      "notes_from_normal": 12,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "80-M2_Rancapinos",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "81-M2_SDonday",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "82-M2_TiaAnicalaPiriniaca",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 7
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "normal_run": "full",
+  "shifted_run": "full_shift",
+  "margin_s": 0.511984375,
+  "piece_s": 2.0479375,
+  "recordings": 20,
+  "notes_from_normal": 1408,
+  "notes_from_shifted": 1368,
+  "songs": [
+    {
+      "id": "en041a",
+      "notes_from_normal": 38,
+      "notes_from_shifted": 28
+    },
+    {
+      "id": "en041b",
+      "notes_from_normal": 44,
+      "notes_from_shifted": 29
+    },
+    {
+      "id": "en042a",
+      "notes_from_normal": 37,
+      "notes_from_shifted": 44
+    },
+    {
+      "id": "en042b",
+      "notes_from_normal": 40,
+      "notes_from_shifted": 40
+    },
+    {
+      "id": "en043a",
+      "notes_from_normal": 46,
+      "notes_from_shifted": 45
+    },
+    {
+      "id": "en043b",
+      "notes_from_normal": 49,
+      "notes_from_shifted": 41
+    },
+    {
+      "id": "en044a",
+      "notes_from_normal": 132,
+      "notes_from_shifted": 127
+    },
+    {
+      "id": "en044b",
+      "notes_from_normal": 134,
+      "notes_from_shifted": 125
+    },
+    {
+      "id": "en045a",
+      "notes_from_normal": 56,
+      "notes_from_shifted": 55
+    },
+    {
+      "id": "en045b",
+      "notes_from_normal": 55,
+      "notes_from_shifted": 56
+    },
+    {
+      "id": "en046a",
+      "notes_from_normal": 66,
+      "notes_from_shifted": 60
+    },
+    {
+      "id": "en046b",
+      "notes_from_normal": 63,
+      "notes_from_shifted": 57
+    },
+    {
+      "id": "en047a",
+      "notes_from_normal": 71,
+      "notes_from_shifted": 77
+    },
+    {
+      "id": "en047b",
+      "notes_from_normal": 73,
+      "notes_from_shifted": 78
+    },
+    {
+      "id": "en048a",
+      "notes_from_normal": 118,
+      "notes_from_shifted": 114
+    },
+    {
+      "id": "en048b",
+      "notes_from_normal": 112,
+      "notes_from_shifted": 118
+    },
+    {
+      "id": "en049a",
+      "notes_from_normal": 63,
+      "notes_from_shifted": 64
+    },
+    {
+      "id": "en049b",
+      "notes_from_normal": 66,
+      "notes_from_shifted": 65
+    },
+    {
+      "id": "en050a",
+      "notes_from_normal": 71,
+      "notes_from_shifted": 72
+    },
+    {
+      "id": "en050b",
+      "notes_from_normal": 74,
+      "notes_from_shifted": 73
+    }
+  ]
+}

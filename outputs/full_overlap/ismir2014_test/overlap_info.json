@@ -1,0 +1,201 @@
+{
+  "normal_run": "full",
+  "shifted_run": "full_shift",
+  "margin_s": 0.511984375,
+  "piece_s": 2.0479375,
+  "recordings": 38,
+  "notes_from_normal": 1080,
+  "notes_from_shifted": 1046,
+  "songs": [
+    {
+      "id": "afemale1",
+      "notes_from_normal": 13,
+      "notes_from_shifted": 13
+    },
+    {
+      "id": "afemale10",
+      "notes_from_normal": 38,
+      "notes_from_shifted": 28
+    },
+    {
+      "id": "afemale11",
+      "notes_from_normal": 31,
+      "notes_from_shifted": 33
+    },
+    {
+      "id": "afemale2",
+      "notes_from_normal": 17,
+      "notes_from_shifted": 17
+    },
+    {
+      "id": "afemale3",
+      "notes_from_normal": 27,
+      "notes_from_shifted": 25
+    },
+    {
+      "id": "afemale4",
+      "notes_from_normal": 22,
+      "notes_from_shifted": 21
+    },
+    {
+      "id": "afemale5",
+      "notes_from_normal": 18,
+      "notes_from_shifted": 9
+    },
+    {
+      "id": "afemale6",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 12
+    },
+    {
+      "id": "afemale7",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 20
+    },
+    {
+      "id": "afemale8",
+      "notes_from_normal": 26,
+      "notes_from_shifted": 31
+    },
+    {
+      "id": "afemale9",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 14
+    },
+    {
+      "id": "amale1",
+      "notes_from_normal": 42,
+      "notes_from_shifted": 36
+    },
+    {
+      "id": "amale10",
+      "notes_from_normal": 18,
+      "notes_from_shifted": 19
+    },
+    {
+      "id": "amale11",
+      "notes_from_normal": 23,
+      "notes_from_shifted": 15
+    },
+    {
+      "id": "amale12",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "amale13",
+      "notes_from_normal": 33,
+      "notes_from_shifted": 26
+    },
+    {
+      "id": "amale2",
+      "notes_from_normal": 35,
+      "notes_from_shifted": 42
+    },
+    {
+      "id": "amale3",
+      "notes_from_normal": 22,
+      "notes_from_shifted": 19
+    },
+    {
+      "id": "amale4",
+      "notes_from_normal": 20,
+      "notes_from_shifted": 15
+    },
+    {
+      "id": "amale5",
+      "notes_from_normal": 28,
+      "notes_from_shifted": 22
+    },
+    {
+      "id": "amale6",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 21
+    },
+    {
+      "id": "amale7",
+      "notes_from_normal": 15,
+      "notes_from_shifted": 14
+    },
+    {
+      "id": "amale8",
+      "notes_from_normal": 18,
+      "notes_from_shifted": 11
+    },
+    {
+      "id": "amale9",
+      "notes_from_normal": 18,
+      "notes_from_shifted": 14
+    },
+    {
+      "id": "child1",
+      "notes_from_normal": 56,
+      "notes_from_shifted": 64
+    },
+    {
+      "id": "child10",
+      "notes_from_normal": 42,
+      "notes_from_shifted": 44
+    },
+    {
+      "id": "child11",
+      "notes_from_normal": 35,
+      "notes_from_shifted": 36
+    },
+    {
+      "id": "child12",
+      "notes_from_normal": 44,
+      "notes_from_shifted": 42
+    },
+    {
+      "id": "child13",
+      "notes_from_normal": 29,
+      "notes_from_shifted": 32
+    },
+    {
+      "id": "child14",
+      "notes_from_normal": 79,
+      "notes_from_shifted": 78
+    },
+    {
+      "id": "child2",
+      "notes_from_normal": 56,
+      "notes_from_shifted": 49
+    },
+    {
+      "id": "child3",
+      "notes_from_normal": 32,
+      "notes_from_shifted": 29
+    },
+    {
+      "id": "child4",
+      "notes_from_normal": 16,
+      "notes_from_shifted": 15
+    },
+    {
+      "id": "child5",
+      "notes_from_normal": 32,
+      "notes_from_shifted": 30
+    },
+    {
+      "id": "child6",
+      "notes_from_normal": 29,
+      "notes_from_shifted": 34
+    },
+    {
+      "id": "child7",
+      "notes_from_normal": 30,
+      "notes_from_shifted": 30
+    },
+    {
+      "id": "child8",
+      "notes_from_normal": 40,
+      "notes_from_shifted": 47
+    },
+    {
+      "id": "child9",
+      "notes_from_normal": 28,
+      "notes_from_shifted": 31
+    }
+  ]
+}

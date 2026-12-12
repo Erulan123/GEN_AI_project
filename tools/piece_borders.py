@@ -20,6 +20,7 @@ The start of the recording (0 s) is not counted as a border, because nothing is 
 
 Tables: outputs/error_analysis/piece_borders.csv and piece_borders.md.
 Example: python tools/piece_borders.py
+         python tools/piece_borders.py --runs full full_shift full_overlap --out-name piece_borders_overlap
          python tools/piece_borders.py --runs full --test-sets csd_test2
 """
 
@@ -202,6 +203,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Check whether errors pile up at the 2.048 s piece borders.")
     parser.add_argument("--runs", nargs="+", default=["baseline", "decoder", "full"])
     parser.add_argument("--test-sets", nargs="+", default=list(common.TEST_SETS))
+    parser.add_argument("--out-name", default="piece_borders",
+                        help="file name (no extension) under outputs/error_analysis/ (default: piece_borders)")
     args = parser.parse_args(argv)
 
     rows = []
@@ -220,9 +223,9 @@ def main(argv: list[str] | None = None) -> None:
         return
     OUT.mkdir(parents=True, exist_ok=True)
     fields = list(dict.fromkeys(key for row in rows for key in row))
-    common.write_csv(OUT / "piece_borders.csv", rows, fields)
-    write_markdown(rows, OUT / "piece_borders.md")
-    print(f"Saved {common.relative(OUT / 'piece_borders.csv')} and piece_borders.md")
+    common.write_csv(OUT / f"{args.out_name}.csv", rows, fields)
+    write_markdown(rows, OUT / f"{args.out_name}.md")
+    print(f"Saved {common.relative(OUT / args.out_name)}.csv and .md")
 
 
 if __name__ == "__main__":

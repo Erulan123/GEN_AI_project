@@ -1,0 +1,1041 @@
+{
+  "normal_run": "full",
+  "shifted_run": "full_shift",
+  "margin_s": 0.511984375,
+  "piece_s": 2.0479375,
+  "recordings": 206,
+  "notes_from_normal": 1417,
+  "notes_from_shifted": 727,
+  "songs": [
+    {
+      "id": "2044001628",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001629",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2044001630",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001631",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001632",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001633",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2044001634",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001635",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2044001636",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001637",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001638",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001639",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001640",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001641",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001642",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001643",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2044001644",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 0
+    },
+    {
+      "id": "2044001645",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001646",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2044001647",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001648",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001649",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001650",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2044001651",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001652",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 9
+    },
+    {
+      "id": "2044001653",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001654",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001655",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001656",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001657",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001658",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001659",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001660",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2044001661",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001662",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2044001663",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2044001664",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001665",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001666",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001667",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2044001668",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2044001669",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001670",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001671",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2044001672",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001673",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001674",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2044001675",
+      "notes_from_normal": 12,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2086003176",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2086003177",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003178",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2086003179",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2086003180",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003181",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003182",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2086003183",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003184",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003185",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003186",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2086003187",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2086003188",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2086003189",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2086003190",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2086003191",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003192",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2086003193",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2086003194",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003195",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 9
+    },
+    {
+      "id": "2086003196",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2086003197",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "2086003198",
+      "notes_from_normal": 11,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2086003199",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2086003200",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2086003201",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2086003202",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003203",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2086003204",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2086003205",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003206",
+      "notes_from_normal": 11,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "2086003207",
+      "notes_from_normal": 10,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "2086003208",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2086003209",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003210",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2086003211",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2086003212",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2086003213",
+      "notes_from_normal": 11,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "2092003408",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003409",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003410",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003411",
+      "notes_from_normal": 2,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003412",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003413",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2092003414",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003415",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003416",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003417",
+      "notes_from_normal": 3,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2092003418",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003419",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003420",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003421",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003422",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2092003423",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003424",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003425",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003426",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003427",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003428",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003429",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003430",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003431",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2092003432",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003433",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003434",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 0
+    },
+    {
+      "id": "2092003435",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003436",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003437",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003438",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003439",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003440",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2092003441",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003442",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003443",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2092003444",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003445",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003446",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2092003447",
+      "notes_from_normal": 3,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2092003448",
+      "notes_from_normal": 3,
+      "notes_from_shifted": 0
+    },
+    {
+      "id": "2093003449",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2093003450",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2093003451",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2093003452",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2093003453",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2093003454",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003455",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2093003456",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2093003457",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2093003458",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2093003459",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003460",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2093003461",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2093003462",
+      "notes_from_normal": 11,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2093003463",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2093003464",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003465",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2093003466",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2093003467",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003468",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 2
+    },
+    {
+      "id": "2093003469",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2093003470",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2093003471",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2093003472",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2093003473",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003474",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2093003475",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2093003476",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2093003477",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003478",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003479",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2093003480",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 6
+    },
+    {
+      "id": "2093003481",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003482",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2093003483",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 1
+    },
+    {
+      "id": "2100003713",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003714",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003715",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003716",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 0
+    },
+    {
+      "id": "2100003717",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003718",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003719",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003720",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 0
+    },
+    {
+      "id": "2100003721",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003722",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003723",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003724",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003725",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003726",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003727",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003728",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2100003729",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003730",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003731",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003732",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 7
+    },
+    {
+      "id": "2100003733",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003734",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003735",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003736",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 0
+    },
+    {
+      "id": "2100003737",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003738",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003739",
+      "notes_from_normal": 4,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003740",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003741",
+      "notes_from_normal": 5,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003742",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003743",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2100003744",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 5
+    },
+    {
+      "id": "2100003745",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003746",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003747",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 3
+    },
+    {
+      "id": "2100003748",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 8
+    },
+    {
+      "id": "2100003749",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003750",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003751",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003752",
+      "notes_from_normal": 9,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003753",
+      "notes_from_normal": 7,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003754",
+      "notes_from_normal": 8,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003755",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 4
+    },
+    {
+      "id": "2100003756",
+      "notes_from_normal": 6,
+      "notes_from_shifted": 8
+    }
+  ]
+}

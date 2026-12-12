@@ -209,8 +209,19 @@ borders. **Note starts are not off more often near a border**, but **a sung note
 border is missed 24–27% of the time** (all models), against 3% for notes inside one piece: the note is barely in the
 first piece, and already sounding at the start of the next. Notes that start less than 100 ms before a border cause
 about 22% of all missed notes beyond the usual rate (full fine-tune: from 11% on TONAS to 45% on CSD English).
-Overlapping the pieces would be the fix. Tables: [piece_borders.md](outputs/error_analysis/piece_borders.md),
-figure 26.
+Tables: [piece_borders.md](outputs/error_analysis/piece_borders.md), figure 26.
+
+**Overlapping pieces fix it, with no retraining.** `05_transcribe.py --shift 1.024` puts 1.024 s of silence before the
+audio, so the borders fall in the middle of the normal pieces, and moves the notes back. `13_overlap.py` then takes each
+note from the normal run if it starts at least 0.512 s from a normal border, else from the shifted run (where two
+same-pitch notes overlap at the join, it keeps one or cuts the first). With the full fine-tune, notes that start
+< 50 ms before a border are missed **1.6%** of the time instead of 26.6%, missed notes overall fall from 1,050 to 656
+(of 31,220), and COnP goes up on all 6 test sets (mean 0.699 → 0.715; N20EMv2 0.809 → 0.836, ISMIR2014 0.780 → 0.810),
+significant per song on 4 of them (Wilcoxon p < 0.02; not on TONAS and Opencpop, whose clips are mostly shorter than
+one piece). Edits per minute fall on every set (N20EMv2 18.9 → 16.8). The cost is a second pass of the model and a few
+more merged notes (N20EMv2 268 → 295), where a recovered note is merged with its neighbour. The normal run redone on a
+second GPU gave the same scores (±0.001). Tables: [overlap.md](outputs/error_analysis/overlap.md),
+[piece_borders_overlap.md](outputs/error_analysis/piece_borders_overlap.md).
 
 All the numbers and figures, and where they come from, are in
 [notebooks/05_final_results.ipynb](notebooks/05_final_results.ipynb). For singing-only decoding, ISMIR2014, Basic
@@ -255,6 +266,7 @@ dataset entries at the end of its `data_presets.py`. Everything else is in our o
 | Post-processing with the singing audio: split rule, onset snapping, delete rule, merge rule, pYIN pitch check, other instruments as singing; tuned on N20EMv2 valid, all off by default | `12_postprocess.py`, `tools/tune_postprocess.py`, checked by `tests/test_postprocess.py` | can rules on the audio fix each error type? |
 | "Edits per minute of audio": the corrections a user needs to fix a transcription by hand | `06_score.py`, `tools/edits_summary.py`, checked by `tests/test_scoring.py` | one number for the project goal |
 | Errors at the 2.048 s piece borders; listening clips around chosen notes | `tools/piece_borders.py`, `tools/listening_clips.py`, `tools/error_figures.py` | is cutting the audio a cause of errors? |
+| Overlapping pieces: `--shift` (silence before the audio, notes moved back) and joining a normal and a shifted run away from the borders | `05_transcribe.py`, `13_overlap.py`, `tools/overlap_summary.py`, checked by `tests/test_overlap.py` | do the notes missed at the borders come back without retraining? |
 
 The code was written with help from Claude Code (Anthropic); the git history shows who changed what.
 
@@ -389,6 +401,12 @@ it's tried once more, if it's already scored it's skipped, and the progress goes
 .venv/Scripts/python.exe tools/tune_postprocess.py --tune-extra --check-extra --pitch-agreement   # the 11 Dec rules
 .venv/Scripts/python.exe tools/edits_summary.py                             # edits per minute, rule tests
 .venv/Scripts/python.exe tools/piece_borders.py                             # errors at the 2.048 s piece borders
+# overlapping pieces: a run shifted by half a piece (for each test set), the two runs joined, then scored
+.venv/Scripts/python.exe scripts/05_transcribe.py --test-set csd_test2 --checkpoint g8_full@best.ckpt --shift 1.024 --run-name full_shift
+.venv/Scripts/python.exe scripts/13_overlap.py                              # full + full_shift → outputs/full_overlap/
+.venv/Scripts/python.exe scripts/06_score.py --test-set csd_test2 --run full_overlap
+.venv/Scripts/python.exe tools/piece_borders.py --runs full full_shift full_overlap --out-name piece_borders_overlap
+.venv/Scripts/python.exe tools/overlap_summary.py                           # → outputs/error_analysis/overlap.md
 .venv/Scripts/python.exe tools/error_figures.py                             # figures 26 and 27
 .venv/Scripts/python.exe tools/listening_clips.py                           # clips to listen to → outputs/listening/
 ```
@@ -453,6 +471,7 @@ line of every script says what it does.
     │   ├── 10_basic_pitch.py          Basic Pitch, an outside baseline (.venv-basicpitch) → outputs/basic_pitch/
     │   ├── 11_statistics.py           confidence intervals and paired tests              → outputs/final/*.csv
     │   ├── 12_postprocess.py          rules on the singing audio (all off by default)    → outputs/<run>_post/
+    │   ├── 13_overlap.py              normal + half-piece-shifted run, away from borders → outputs/full_overlap/
     │   └── tests/                     pytest: scoring, labels, LoRA, helpers, statistics, splits, decoding, smoke test
     ├── tools/
     │   ├── run_experiments.py         groups of runs (05/10 + 06), with retry and resume
@@ -460,6 +479,7 @@ line of every script says what it does.
     │   ├── tune_postprocess.py        tunes 12 on valid, checks each rule on the test sets → outputs/postprocess/
     │   ├── edits_summary.py           edits per minute of audio, tests of the rules      → outputs/final/, outputs/postprocess/
     │   ├── piece_borders.py           errors at the 2.048 s piece borders                → outputs/error_analysis/
+    │   ├── overlap_summary.py         normal vs shifted vs joined: COnP, missed notes    → outputs/error_analysis/overlap.md
     │   ├── error_figures.py           figures 26 and 27                                  → outputs/final/figures/
     │   ├── listening_clips.py         clips around chosen notes, with midi (not in git)  → outputs/listening/
     │   ├── count_programs.py          which instruments the models wrote

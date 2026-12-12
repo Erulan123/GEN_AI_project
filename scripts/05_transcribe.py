@@ -2,6 +2,7 @@
 
 import argparse
 import contextlib
+import dataclasses
 import importlib
 import io
 import json
@@ -194,8 +195,21 @@ def quiet_pieces(pieces: torch.Tensor, below_db: float) -> torch.Tensor:
     return rms < rms.max() * 10 ** (-below_db / 20)
 
 
+def shift_notes(notes: list, seconds: float) -> list:
+    """moves every note `seconds` earlier; drops the notes that end in the padding, cuts the ones that start in it"""
+    shifted = []
+    for note in notes:
+        onset, offset = note.onset - seconds, note.offset - seconds
+        if offset <= 0:
+            continue
+        shifted.append(dataclasses.replace(note, onset=max(0.0, onset), offset=offset))
+    return shifted
+
+
 def transcribe_file(model: torch.nn.Module, audio_path: Path, batch_size: int, device: str = "cuda",
-                    skip_silence_db: float | None = None) -> tuple[list, float, list[int], int]:
+                    skip_silence_db: float | None = None, shift: float = 0.0) -> tuple[list, float, list[int], int]:
+    """shift: seconds of silence put before the audio, so the piece borders move by that much; the notes are moved
+    back by the same amount, so they line up with the original audio"""
     from utils.audio import slice_padded_array
     from utils.event2note import merge_zipped_note_events_and_ties_to_notes
     from utils.note2event import mix_notes
@@ -206,6 +220,10 @@ def transcribe_file(model: torch.nn.Module, audio_path: Path, batch_size: int, d
     audio, sr = torchaudio.load(str(audio_path))
     audio = torch.mean(audio, dim=0).unsqueeze(0)
     audio = torchaudio.functional.resample(audio, sr, sample_rate)
+    audio_seconds = audio.shape[-1] / sample_rate
+    padding = round(shift * sample_rate)
+    if padding:
+        audio = torch.nn.functional.pad(audio, (padding, 0))
     pieces = slice_padded_array(audio, segment, segment)
     pieces = torch.from_numpy(pieces.astype("float32")).to(device).unsqueeze(1)
     start_times = [segment * i / sample_rate for i in range(pieces.shape[0])]
@@ -227,9 +245,11 @@ def transcribe_file(model: torch.nn.Module, audio_path: Path, batch_size: int, d
         notes_channel, _ = merge_zipped_note_events_and_ties_to_notes(events)
         notes_per_channel.append(notes_channel)
     notes = mix_notes(notes_per_channel)
+    if padding:
+        notes = shift_notes(notes, padding / sample_rate)
 
     steps = [array.shape[-1] for array in tokens]
-    return notes, audio.shape[-1] / sample_rate, steps, skipped
+    return notes, audio_seconds, steps, skipped
 
 
 def save_midi(model: torch.nn.Module, notes: list, midi_dir: Path, recording_id: str) -> None:
@@ -269,6 +289,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--constrain", action="store_true", help="with --singing-only: allow only solo-singing tokens")
     parser.add_argument("--skip-silence", type=float, metavar="DB",
                         help="skip 2 s pieces more than DB decibels quieter than the loudest (off by default)")
+    parser.add_argument("--shift", type=float, default=0.0, metavar="SECONDS",
+                        help="put SECONDS of silence before the audio so the 2.048 s piece borders move, then move "
+                             "the notes back (e.g. 1.024, half a piece; off by default)")
     parser.add_argument("--limit", type=int, help="only the first N recordings, for a quick test")
     return parser
 
@@ -297,7 +320,7 @@ def main(argv: list[str] | None = None) -> None:
     set_decoding(model, kv_cache=not args.no_kv_cache, singing_only=args.singing_only, constrain=args.constrain)
 
     print("Warm-up (not timed)...")
-    transcribe_file(model, recordings[0][1], args.batch_size, args.device, args.skip_silence)
+    transcribe_file(model, recordings[0][1], args.batch_size, args.device, args.skip_silence, args.shift)
 
     if cuda:
         torch.cuda.reset_peak_memory_stats()
@@ -306,7 +329,7 @@ def main(argv: list[str] | None = None) -> None:
         sync()
         start = time.perf_counter()
         notes, audio_seconds, steps, skipped = transcribe_file(model, audio_path, args.batch_size, args.device,
-                                                               args.skip_silence)
+                                                               args.skip_silence, args.shift)
         sync()
         seconds = time.perf_counter() - start
 
@@ -346,7 +369,7 @@ def main(argv: list[str] | None = None) -> None:
         "batch_size": args.batch_size,
         "kv_cache": not args.no_kv_cache,
         "decoding": {"singing_only": args.singing_only, "constrain": args.constrain,
-                     "skip_silence_db": args.skip_silence},
+                     "skip_silence_db": args.skip_silence, "shift_s": args.shift},
         "max_rows_decoded_at_once": args.batch_size * channels,
         "kv_cache_MB_longest_batch": kv_cache_mb(model, args.batch_size * channels, longest_batch, bytes_per_number)
                                      if not args.no_kv_cache else None,

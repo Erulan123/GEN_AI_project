@@ -19,10 +19,10 @@ Trained on 3–4 Dec 2026 and tested on 4 Dec by Erulan; speed settings run on 7
 | LoRA rank 4 | 290,816 (0.6%) | 71 min | 8.7 GB | step 8,000 | 0.722 |
 | LoRA rank 16 | 1,163,264 (2.4%) | 71 min | 8.8 GB | step 6,000 | 0.726 |
 | Decoder only | 25,920,000 (55%) | 56 min | 7.6 GB | step 6,000 | 0.712 |
-| Decoder only + Gaussian time loss | 25,920,000 (55%) | 51 min | not sent | step 6,000 | 0.710 |
+| Decoder only + Gaussian time loss | 25,920,000 (55%) | 51 min | 7.6 GB | step 6,000 | 0.710 |
 | Full fine-tune | 46,548,608 | 91 min | 11.7 GB | step 8,000 | 0.735 |
 
-The Gaussian-loss row is from Erulan's run (only `best.ckpt` was shared, so there is no `train_log.csv` or `run_info.json` for it); rescoring that `best.ckpt` on valid on another GPU gives COnP 0.711 (`outputs/decoder_gauss/valid/best/`).
+The Gaussian-loss row is from Erulan's run (`decoder_gauss/run_info.json`, `train_log.csv`); rescoring that `best.ckpt` on valid on another GPU gives COnP 0.711 (`outputs/decoder_gauss/valid/best/`).
 
 All four reach their best validation score between step 6,000 and 8,000 and then stay flat or drop slightly, so 10,000 steps was enough. The baseline was not scored on the validation set.
 
@@ -155,13 +155,13 @@ The full fine-tune with INT8 on the CPU was also run on N20EMv2 test: COnP 0.800
    - Peak memory does not fall, because the 32-bit model is loaded before it is converted.
 6. **Best settings:** bfloat16 with batch 32 on a GPU (1.08 s per minute); INT8 on a CPU when the model size matters.
 
-**Update (9 Dec, branch `improved`):** decoding only the singing channel, with bfloat16 at batch 64 and silent pieces skipped, brings this to 0.89 s per minute of audio with the same quality, and makes the CPU 1.5 times faster. See [`../decoding/decoding_results.md`](../decoding/decoding_results.md) and `notebooks/06_improvements.ipynb`.
+**Update (11 Dec):** decoding only the singing channel, with bfloat16 at batch 64 and silent pieces skipped, brings this to 0.79 s per minute of audio with the same quality (2.01 s for the official setting, timed the same day). Decoding only the singing channel helps on the CPU (1.3–1.5 times faster), not on the GPU. See [`../decoding/decoding_results.md`](../decoding/decoding_results.md) and `notebooks/06_improvements.ipynb`.
 
 ## Files
 ```
 outputs/
 ├── lora4/, lora16/, decoder/, full/   one folder per fine-tuned model
-├── decoder_gauss/                 the Gaussian time loss: valid/best/ and the 6 test sets (only best.ckpt was shared, so no run_info.json, train_log.csv or valid_scores.csv)
+├── decoder_gauss/                 the Gaussian time loss: the same files, plus valid/best/ (best.ckpt scored again on another GPU)
 │   ├── run_info.json              settings, trained parameters, training time, best checkpoint
 │   ├── train_log.csv              training loss every 5 steps
 │   ├── valid_scores.csv           scores on N20EMv2 valid at each checkpoint

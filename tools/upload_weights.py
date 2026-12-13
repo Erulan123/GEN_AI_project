@@ -17,7 +17,7 @@ MODELS = {
     "full": "full fine-tune: every weight is trained",
 }
 STAGING = common.PROJECT / "weights_upload"
-GITHUB = "https://github.com/Erulan123/MSGAI_Project_G8"
+GITHUB = "https://github.com/Erulan123/GEN_AI_project"
 
 
 def sha256(path: Path) -> str:
@@ -61,7 +61,7 @@ exactly like the original checkpoint.
 ## Use
 
 ```bash
-git clone {GITHUB} && cd MSGAI_Project_G8      # then the setup steps of its README
+git clone {GITHUB} && cd GEN_AI_project      # then the setup steps of its README
 .venv/Scripts/python.exe scripts/01_setup_yourmt3.py
 .venv/Scripts/python.exe tools/download_weights.py --repo <this repository>
 .venv/Scripts/python.exe scripts/05_transcribe.py --test-set csd_test2 --checkpoint g8_full@best.ckpt --run-name full

@@ -134,7 +134,7 @@ text(36.0, (BOT + BH + TOP) / 2, "frozen in decoder-only", size=5.5, color=OURS_
 box(61.8, BOT, 37.4, BH, ours=True)
 text(63.0, BOT + BH - 2.2, "Faster, smaller inference", bold=True, color=OURS_TEXT, ha="left")
 lines = ["singing-only decoding: 1 of 13 channels,", "   13× smaller KV cache",
-         "+ bfloat16, batch 64: 2.4× faster, same quality",
+         "+ bfloat16, batch 64, skip silence: 2.5× faster",
          "INT8 on the CPU: 3.6× smaller model", "merged LoRA: no extra cost"]
 for i, line in enumerate(lines):
     text(63.0, BOT + BH - 5.2 - 2.35 * i, ("• " if not line.startswith("   ") else "  ") + line.strip(), size=6.1,

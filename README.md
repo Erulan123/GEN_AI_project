@@ -1,6 +1,6 @@
 # Fine-tuning YourMT3+ for vocal-to-MIDI transcription
 
-[![CI](https://github.com/Erulan123/MSGAI_Project_G8/actions/workflows/ci.yml/badge.svg)](https://github.com/Erulan123/MSGAI_Project_G8/actions/workflows/ci.yml)
+[![CI](https://github.com/Erulan123/GEN_AI_project/actions/workflows/ci.yml/badge.svg)](https://github.com/Erulan123/GEN_AI_project/actions/workflows/ci.yml)
 
 MSGAI 2026, Group 8: Elise Høimyr · Jue Wang · Erulan Ibraimov
 
@@ -112,7 +112,7 @@ Speed on CSD English (20 songs, 27.5 min of audio), with the full fine-tune unle
 | Setting | Time per minute of audio | Note |
 |---|---|---|
 | GPU, 32-bit, batch 8 (the official setting) | 2.07 s | |
-| GPU, bfloat16, batch 32 | **1.08 s** | the fastest; COnP within 0.01 |
+| GPU, bfloat16, batch 32 | **1.08 s** | the fastest of these; COnP within 0.01 |
 | GPU, without the KV cache, batch 8 / batch 32 | 2.08 s / 1.71 s | 1.00x / 1.53x slower: a 2 s piece needs only ~35 decoding steps |
 | LoRA rank 4, merged / not merged | 2.05 s / 2.62 s | merging saves 28% |
 | CPU, 32-bit (baseline) | 13.24 s | about 6 times slower than the GPU |
@@ -123,23 +123,24 @@ Speed on CSD English (20 songs, 27.5 min of audio), with the full fine-tune unle
 
 YourMT3+ decodes 13 instrument channels for every 2 s piece, but we only keep singing. So `--singing-only` decodes
 just the singing channel, `--constrain` also blocks every token a sung melody can't need, and `--skip-silence 40`
-skips the quiet pieces. All runs are from 9 Dec, full fine-tune, CSD English:
+skips the quiet pieces. Full fine-tune, CSD English, time per minute of audio. The GPU numbers are
+averages of 3 rounds in which the settings took turns (11 Dec):
 
 | Setting | All 13 channels | Singing only |
 |---|---|---|
-| GPU, 32-bit, batch 8 (official) | 2.15 s | 2.22 s |
-| GPU, 32-bit, batch 32 | 1.11 s | 1.19 s |
-| GPU, bfloat16, batch 64 / 128 | 1.26 s / 1.26 s | 1.00 s / **0.93 s** |
-| GPU, everything together ("fast": singing only, constrain, skip silence, bfloat16, batch 64) | | **0.89 s** |
-| CPU, 32-bit, batch 8 | 12.76 s | **8.50 s** |
+| GPU, 32-bit, batch 8 (official) | 2.01 s | |
+| GPU, bfloat16, batch 32 / 64 / 128 | 1.05 / 1.00 / 1.01 s | 1.03 / 0.98 / 1.02 s |
+| GPU, everything together ("fast": singing only, constrain, skip silence, bfloat16, batch 64) | | **0.79 s** |
+| CPU, 32-bit, batch 8 (two runs) | 12.76 / 11.05 s | **8.50 / 8.41 s** |
 
-- **It's 2.4 times faster than the official setting** (0.89 against 2.15 s) **with the same quality** (COnP 0.791
-  against 0.787). Most of that comes from bfloat16 and the bigger batch, and then from singing-only.
-- **Singing-only gives the same notes:** the MIDI is byte-identical on the CPU, and on the GPU it's within 0.0006
-  COnP over all 5 models and 6 test sets (no significant difference).
-- **It's 1.5 times faster on the CPU, and 1.26–1.35 times on the GPU with big batches, but not with small ones:** a
-  decoding step takes about 9 ms whether it has 8 rows or 104. Also the peak GPU memory comes from the encoder,
-  not from the KV cache (which is 13× smaller).
+- **"Fast" is 2.5 times faster than the official setting** (0.79 against 2.01 s) **with the same quality** (COnP 0.791
+  against 0.787). Most of that comes from bfloat16 and bigger batches: compared to bfloat16 at batch 32, it's 1.3 times
+  faster.
+- **Singing-only doesn't make the GPU faster** at any batch size we tested: a decoding step takes about 9 ms whether
+  it has 8 rows or 104. Also the peak GPU memory comes from the encoder, not from the KV cache (which is 13× smaller).
+- **On the CPU, singing-only is 1.3–1.5 times faster.**
+- **Singing-only gives the same notes:** on the CPU (32-bit) all 2,763 singing notes of the 20 songs are identical, and
+  on the GPU it's within 0.0006 COnP over all 5 models and 6 test sets (no significant difference).
 - **`--constrain` doesn't change anything:** the models never write singing as the "choir" program it blocks (0 of
   137,270 notes), so there was nothing to fix. We report it as a negative result.
 
@@ -164,8 +165,7 @@ full fine-tune, and the change in the error each rule targets:
 - **So both rules are off by default** and reported as negative results. The audio curves (pYIN) would also cost
   9.8 s per minute of audio on one CPU core, more than the whole transcription on the GPU.
 
-Details: [docs/postprocess_changes.md](docs/postprocess_changes.md) and
-[outputs/postprocess/rule_check.md](outputs/postprocess/rule_check.md).
+Details: [outputs/postprocess/rule_check.md](outputs/postprocess/rule_check.md).
 
 **Four more rules (11 Dec), tuned the same way on N20EMv2 valid, each checked alone on the test sets.** Change in
 COnP F1 against the full fine-tune, with a paired Wilcoxon test over the recordings (Holm-corrected, * = p < 0.05):
@@ -182,7 +182,7 @@ COnP F1 against the full fine-tune, with a paired Wilcoxon test over the recordi
   wrong-pitch notes into missed ones (on N20EMv2: wrong pitch −43, missed +50), so the user's work barely changes
   (−0.04 to −0.31 edits per minute, see below). It is off by default; switch it on with `--delete --delete-voiced 0`.
 - **The pYIN check** helps on valid (0.7352 → 0.7374) but not on the test sets: the model's pitch is more often right
-  than pYIN's on every test set ([pitch_agreement.md](outputs/postprocess/pitch_agreement.md)), and on TONAS pYIN
+  than pYIN's on every test set (`tools/tune_postprocess.py --pitch-agreement`), and on TONAS pYIN
   jumps an octave.
 - **The merge rule** creates far more merged notes than it fixes split ones: the model separates real repeated notes
   by gaps of a few ms.
@@ -226,9 +226,9 @@ note from the normal run if it starts at least 0.512 s from a normal border, els
 same-pitch notes overlap at the join, it keeps one or cuts the first). With the full fine-tune, notes that start
 < 50 ms before a border are missed **1.6%** of the time instead of 26.6%, missed notes overall fall from 1,050 to 656
 (of 31,220), and COnP goes up on all 6 test sets (mean 0.699 → 0.715; N20EMv2 0.809 → 0.836, ISMIR2014 0.780 → 0.810),
-significant per song on 4 of them (Wilcoxon p < 0.02; not on TONAS and Opencpop, whose clips are mostly shorter than
-one piece). Edits per minute fall on every set (N20EMv2 18.9 → 16.8). The cost is a second pass of the model and a few
-more merged notes (N20EMv2 268 → 295), where a recovered note is merged with its neighbour. The normal run redone on a
+significant per song on 3 of them: N20EMv2, CSD Korean and ISMIR2014 (paired Wilcoxon, Holm-corrected p < 0.05). CSD
+English just misses it (p = 0.052), and TONAS and Opencpop show no significant difference. Edits per minute fall on
+every set (N20EMv2 18.9 → 16.8). The cost is a second pass of the model and a few more merged notes (N20EMv2 268 → 295), where a recovered note is merged with its neighbour. The normal run redone on a
 second GPU gave the same scores (±0.001). Tables: [overlap.md](outputs/error_analysis/overlap.md),
 [piece_borders_overlap.md](outputs/error_analysis/piece_borders_overlap.md).
 
@@ -264,7 +264,7 @@ dataset entries at the end of its `data_presets.py`. Everything else is in our o
 | Gaussian time loss (Jue): for the 206 time ("shift") tokens the one-hot target becomes a Gaussian over the neighbouring shift ids (σ = 2 steps = 20 ms), so a note start 10 ms off costs less than one 500 ms off; other tokens keep the usual cross-entropy. Swapped in by wrapping the model's `forward`, YourMT3+'s files unchanged | `08_train.py --variant decoder_gauss`, checked by `tests/test_gaussian_loss.py`; compared with decoder-only by `tools/gauss_comparison.py` | our own change to the decoder's training loss, aimed at note starts that are off |
 | Best checkpoint chosen on N20EMv2 valid, every 2,000 steps | `08_train.py` | no choices made on a test set |
 | LoRA with the adapters kept separate (not merged) | `09_unmerged_lora.py` | H2: what merging saves |
-| `--singing-only`: the decoder runs only channel 11 (singing) of its 13 instrument channels, by passing only that channel's encoder output (13x fewer rows, 13x less KV cache, identical notes) | `05_transcribe.py`, checked by `tests/test_decoding.py` | H2: don't compute the 12 channels 06 throws away |
+| `--singing-only`: the decoder runs only channel 11 (singing) of its 13 instrument channels, by passing only that channel's encoder output (13x fewer rows, 13x less KV cache, the same singing notes) | `05_transcribe.py`, checked by `tests/test_decoding.py` | H2: don't compute the 12 channels 06 throws away |
 | `--constrain`: a logit mask that allows only solo-singing tokens (pitches C2-C6, program 100), built from YourMT3+'s vocabulary | `05_transcribe.py` | can a structural constraint fix wrong tokens? |
 | `--skip-silence DB`: quiet 2 s pieces are not transcribed | `05_transcribe.py` | less work on pauses |
 | ISMIR2014 benchmark (Molina et al. 2014) as a 6th test set, with the 3 published systems that come with it, scored by our 06 | `02`-`04`, `tools/published_transcriptions.py` | a public benchmark to compare with |
@@ -304,8 +304,8 @@ ffmpeg -version       # any version
 **2. Get the code and create the Python environment.** Install torch first, because the lock file has its GPU
 version, and that one isn't on the normal package index.
 ```bash
-git clone https://github.com/Erulan123/MSGAI_Project_G8.git
-cd MSGAI_Project_G8
+git clone https://github.com/Erulan123/GEN_AI_project.git
+cd GEN_AI_project
 py -3.11 -m venv .venv
 .venv/Scripts/python.exe -m pip install --upgrade pip
 .venv/Scripts/python.exe -m pip install torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
@@ -469,7 +469,7 @@ At the end of notebooks 05 and 06 there is a check that every number in their te
 The scripts are numbered in the order they run, and each one only reads what the earlier scripts wrote. The first
 line of every script says what it does.
 
-    MSGAI_Project_G8/
+    GEN_AI_project/
     ├── README.md                      this file
     ├── requirements.txt               direct dependencies; requirements-lock.txt: our exact environment;
     │                                  requirements-ci.txt: what CI needs
@@ -584,7 +584,7 @@ within 1 F1 point of our best model. The full plan is in [docs/proposal.pdf](doc
 | INT8 | Done on the CPU: the model goes from 180 to 50 MB, COnP 0.788 → 0.779 | |
 | Smaller checkpoint | Done (`baseline_small`): 25–35% faster and as good on tests 1–3 | |
 | Not planned | KV cache on and off, merged against unmerged LoRA, singing-only and constrained decoding, skipping quiet pieces | to understand where the decoding time goes, and to make it faster for singing |
-| H2 goal: within 1 F1 point of the best model | Met: the "fast" setting takes 0.89 s per minute of audio against 2.15 s, with COnP 0.791 against 0.787 | |
+| H2 goal: within 1 F1 point of the best model | Met: the "fast" setting takes 0.79 s per minute of audio against 2.01 s, with COnP 0.791 against 0.787 | |
 | Not planned: a change to the decoder (midterm feedback) | Gaussian time loss (soft targets on the time tokens), trained on 12 Dec as a decoder-only run: no overall gain (worse on CSD Korean and ISMIR2014, better on TONAS) | a negative result we report as it is |
 | H1 expectation: gains on all test sets, most on the ones far from pop | Partly wrong: clear gains on English singing and on ISMIR2014, but Korean gets slightly worse (except decoder-only) and TONAS barely changes | the model learns the timing of our English training songs |
 

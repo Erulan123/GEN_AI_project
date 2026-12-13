@@ -38,6 +38,8 @@ def csd_rows() -> list[dict]:
 def n20emv2_rows() -> list[dict]:
     root = RAW / "n20emv2"
     annotations = root / "annotations.json"
+    if not annotations.exists():
+        return []
     split_of = {song: entry["split"] for song, entry in
                 json.loads(annotations.read_text(encoding="utf-8")).items()}
 

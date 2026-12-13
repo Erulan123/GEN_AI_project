@@ -17,9 +17,7 @@ outputs/experiments_progress.txt
 outputs/published/*/*/notes/
 weights_upload/
 
-docs/postprocess_changes.md
 
 outputs/listening/
 
-.claude/
 

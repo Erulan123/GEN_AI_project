@@ -4,285 +4,294 @@
 
 MSGAI 2026 course project, Group 8: Elise Høimyr, Jue Wang and Erulan Ibraimov.
 
-You sing a melody, and the model writes the notes as a MIDI file that you can open and edit in any music software. We
-started from [YourMT3+](https://huggingface.co/spaces/mimbres/YourMT3), an open model that transcribes all kinds of
-music, and made it better and faster on singing.
+This project transcribes a recording of one singing voice into a MIDI file that can be edited in any music software. We
+adapt [YourMT3+](https://huggingface.co/spaces/mimbres/YourMT3), an open model for general music transcription, to
+singing, and study how to make its inference faster.
 
-> **Main result:** on amateur singers, a user has to fix **17 notes per minute of audio instead of 29**. The score goes
-> from 0.722 to **0.836** (1 is perfect). All our transcriptions and scores are in `outputs/`, so you can look at the
-> results without running anything.
+> **Main result:** on amateur singers (N20EMv2), the note-level F1 score (COnP) increases from 0.722 to **0.836**. We
+> estimate that this reduces the corrections left for the user from 29 to **17 per minute of audio**. A separate fast
+> configuration is **2.5 times faster** than the official one, with almost the same quality.
 
-![The same passage before and after training](outputs/fine_tuning/figures/13_n20emv2_example.png)
+![The same passage before and after fine-tuning](outputs/fine_tuning/figures/13_n20emv2_example.png)
 
-*The same passage before and after training. Blue is what a person labelled, orange is what the model wrote.*
+*One passage of N20EMv2 before and after fine-tuning (one pass, without overlap). Blue: human labels. Orange: model. This
+recording improved more than the average.*
 
 ## 1. Overview
 
-Finding the pitch of a voice is easy, any tuner can do it. The hard part is deciding where each note starts and stops:
-singers slide between notes, use vibrato, and often repeat a note without a clear break. This is why even good models
-leave a lot of mistakes to fix by hand.
+Songwriters often find a melody by singing it, then enter the notes by hand. Estimating the pitch of a voice is a
+well-studied problem. Deciding where each note starts (**onset**) and ends (**offset**) is harder, because singers slide
+between notes, use vibrato and repeat notes without a pause.
 
-The project is for songwriters and producers who want to sing an idea and edit it right away. The input is one voice
-without instruments. The output is a list of notes, each with a pitch, a start and an end.
+We study two questions:
 
-We asked two questions:
+1. **Adaptation:** does fine-tuning on a few hours of singing improve YourMT3+, and which part of the model should be
+   trained?
+2. **Inference:** can transcription be accelerated while staying within 0.01 F1 of the official configuration?
 
-1. Can we make YourMT3+ better at singing, and which part of the model should we train?
-2. Can we make it faster without losing quality?
+Our main contributions:
 
-## 2. What we did
+- **Fine-tuning:** a comparison of five variants, from low-rank adapters (LoRA) to the whole model, including a Gaussian
+  loss that tolerates small timing errors.
+- **Error analysis:** YourMT3+ reads audio in segments of 2.048 s and misses many notes that start just before a segment
+  boundary, even after fine-tuning.
+- **Overlapping segments:** we transcribe each recording twice with shifted boundaries and join the results. This
+  recovers most of these notes without training.
+- **Inference acceleration:** a study of batch size, precision, KV cache and decoding options.
+- **Evaluation:** six test sets in four languages, with significance tests.
 
-- **Fine-tuning:** we trained the model on 8.3 hours of English singing and compared four ways of doing it, from small
-  add-ons (LoRA) to training the whole model.
-- **Overlapping pieces:** the model reads the audio in pieces of about 2 seconds and often misses notes next to a cut.
-  We transcribe every song twice with the cuts in different places, then keep the best part of each.
-- **Faster transcription:** smaller numbers (16-bit), more pieces at once and skipping silence make it 2.5 times faster.
-- **Wide testing:** six test sets in four languages, from children to flamenco singers, with significance tests and a
-  comparison with four other systems.
-- **Practical score:** besides the usual scores, we count how many corrections a user would need per minute of audio.
+## 2. Models and datasets
 
-## 3. Models and datasets
+YourMT3+ is an encoder-decoder Transformer with 47 million weights. The **encoder** reads a spectrogram of the audio and
+the **decoder** generates the notes as a sequence of tokens. The names below are also the folder names in `outputs/`.
 
-### The model we start from
+| Model | Trained part |
+|---|---|
+| `baseline` | none, YourMT3+ as released |
+| `lora4`, `lora16` | LoRA adapters of rank 4 or 16, the original weights stay frozen |
+| `decoder` | the decoder |
+| `decoder_gauss` | the decoder, with the Gaussian loss on time tokens |
+| `full` | the whole model |
+| `full_overlap` | same weights as `full`, with overlapping segments: **the final system** |
 
-YourMT3+ works like a language model, except that it writes notes instead of words. It has two parts: the **encoder**
-listens to the audio, and the **decoder** writes the notes one by one. We chose it for three reasons:
+We train on 8.3 hours of English singing: 80 recordings from CSD and 123 from N20EMv2. The test sets are:
 
-- It's open, and small enough to train on one gaming GPU (47 million weights).
-- It can already transcribe singing, which most open models can't.
-- It has seen very little singing. Only 2 of its 10 training datasets contain it, and both are pop songs with
-  instruments. So there was room to improve.
+| Test set | Singers | Recordings | Minutes | Compared with the training data |
+|---|---|---:|---:|---|
+| N20EMv2 | amateurs, English | 18 | 69 | new songs (only two), singers probably also in training |
+| CSD English | one professional, English | 20 | 28 | new songs (ten, each in two keys), same singer |
+| ISMIR2014 | untrained adults and children | 38 | 19 | new singers, public benchmark |
+| CSD Korean | the same professional, Korean | 98 | 148 | new language, same singer |
+| Opencpop | one professional, Mandarin | 206 | 16 | new language and singer, short phrases from five songs |
+| TONAS | flamenco singers, Spanish | 72 | 21 | new style, language and singers |
 
-### The models we compare
+ISMIR2014 is therefore our best test for new voices. We excluded one Korean song (two recordings) because its labels are
+0.25 s late.
 
+## 3. Results
 
-| Model             | What it is                                                                 | Why we included it                                |
-| ------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------- |
-| `baseline`        | YourMT3+ as released                                                       | the score to beat                                 |
-| `lora4`, `lora16` | the model stays frozen, we only train small add-ons (LoRA) of rank 4 or 16 | do a few weights already help?                    |
-| `decoder`         | only the decoder is trained                                                | is it enough to change how the notes are written? |
-| `decoder_gauss`   | same, with a training loss that forgives small timing errors               | to get more precise note starts                   |
-| `full`            | the whole model is trained                                                 | the most it can learn from our data               |
-| `full_overlap`    | `full` with overlapping pieces                                             | **our final system**                              |
+The main metric is **COnP F1**: a predicted note is correct if its pitch is right and its onset is within 50 ms of the
+label. The **estimated corrections** are counted from the transcription errors. They were not measured with users.
 
-These are also the folder names in `outputs/`. To compare with other systems, we also run
-[Basic Pitch](https://github.com/spotify/basic-pitch) (by Spotify) and score three published systems on ISMIR2014.
+### Final system against the baseline
 
-### The datasets
+| Test set | COnP: baseline → final | *p* | Estimated corrections per minute |
+|---|---|---:|---|
+| N20EMv2 | 0.722 → **0.836** | < 0.001 | 29.3 → 16.8 |
+| ISMIR2014 | 0.707 → **0.810** | < 0.001 | 44.3 → 29.3 |
+| CSD English | 0.734 → 0.807 | 0.051 | 36.4 → 24.4 |
+| TONAS | 0.292 → 0.334 | 0.059 | 132.9 → 123.5 |
+| Opencpop | 0.691 → 0.702 | 1.0 | 53.5 → 47.9 |
+| CSD Korean | 0.826 → 0.803 | 0.48 | 25.8 → 25.7 |
 
-We train on 8.3 hours of English singing: 80 recordings from CSD and 123 from N20EMv2. Each test set then checks
-something the model hasn't seen in training:
+**Bold: statistically significant** (COnP, paired Wilcoxon test with Holm correction, *p* < 0.05). Only N20EMv2 and
+ISMIR2014 reach this level. CSD English and TONAS are just above it, so we do not claim an improvement there.
 
+### Fine-tuning strategies
 
-| Test set    | Who is singing                   | Recordings | Minutes | What is new for the model                             |
-| ------------- | ---------------------------------- | ------------ | --------- | ------------------------------------------------------- |
-| N20EMv2     | amateurs, in English             | 18         | 69      | the songs and the singers                             |
-| CSD English | a professional, in English       | 20         | 28      | the songs (same singer as in training)                |
-| CSD Korean  | the same professional, in Korean | 98         | 148     | the language                                          |
-| Opencpop    | a professional, in Mandarin      | 206        | 16      | the language and the singer                           |
-| TONAS       | flamenco singers                 | 72         | 21      | the style and the singers                             |
-| ISMIR2014   | untrained adults and children    | 38         | 19      | the singers, some of them children (public benchmark) |
+| Trained part | Trained weights | Training time | COnP on N20EMv2 | COnP on CSD Korean |
+|---|---:|---:|---:|---:|
+| None (baseline) | 0 | – | 0.722 | 0.826 |
+| LoRA, rank 4 | 0.3 M | 71 min | 0.789 | 0.808 |
+| LoRA, rank 16 | 1.2 M | 71 min | 0.791 | 0.797 |
+| Decoder | 26 M | 56 min | 0.780 | **0.830** |
+| Decoder, Gaussian loss | 26 M | 51 min | 0.779 | 0.814 |
+| Whole model | 47 M | 91 min | **0.809** | 0.796 |
 
-Every dataset writes its notes differently, so we convert them all to one format and check them. That's how we found a
-Korean song with labels that are 0.25 s late, and left it out.
+All rows use one pass, and bold marks the best value. Training the whole model gives the best English results, while LoRA
+rank 4 achieves most of the gain with about 160 times fewer trained weights. The decoder-only model is the only one that
+does not lose quality on Korean.
 
-## 4. Results
+### Notes missed at segment boundaries
 
-The main score is **COnP**: a note is correct if it has the right pitch and starts within 50 ms of the right moment.
-"Ours" is the fully fine-tuned model with overlapping pieces. Bold means that the improvement is statistically
-significant.
+![Notes that start just before a segment boundary are often missed](outputs/final/figures/26_missed_at_piece_borders.png)
 
+Among the notes that start less than 50 ms before a boundary and continue after it, the fine-tuned model misses 26.6%.
+With overlapping segments, this drops to **1.6%**. Over all test sets, the number of missed notes decreases from 1,050 to
+656, out of 31,220.
 
-| Test set    | Who is singing                   | COnP: original → ours | Corrections per minute: original → ours |
-| ------------- | ---------------------------------- | ------------------------ | ------------------------------------------ |
-| N20EMv2     | amateurs, in English             | 0.722 → **0.836**     | 29.3 → **16.8**                         |
-| CSD English | a professional, in English       | 0.734 → **0.807**     | 36.4 → **24.4**                         |
-| ISMIR2014   | untrained adults and children    | 0.707 → **0.810**     | 44.3 → **29.3**                         |
-| TONAS       | flamenco singers                 | 0.292 → **0.334**     | 132.9 → **123.5**                       |
-| Opencpop    | pop in Mandarin                  | 0.691 → 0.702         | 53.5 → 47.9                             |
-| CSD Korean  | the same professional, in Korean | 0.826 → 0.803         | 25.8 → 25.7                             |
+### Speed, memory and quality
 
-### Which part of the model should we train?
+The fastest and the most accurate configurations are different. All rows use the fully fine-tuned model on an RTX 5080.
 
+| Configuration | Passes | Time per minute of audio | GPU memory | COnP on N20EMv2 |
+|---|---:|---:|---:|---:|
+| Official (32-bit, batch 8) | 1 | 2.01 s | 1.5 GB | 0.809 |
+| **Fastest:** fast configuration | 1 | **0.79 s** | 6.9 GB | 0.808 |
+| **Most accurate:** official + overlap (final system) | 2 | not measured | 1.5 GB | **0.836** |
+| Compromise: fast + overlap | 2 | 1.75 s\* | 6.9 GB | 0.834 |
 
-| What we train                                     | Trained weights | Training time | COnP on N20EMv2 |
-| --------------------------------------------------- | ----------------- | --------------- | ----------------- |
-| Nothing (original model)                          | 0               | –            | 0.722           |
-| LoRA, rank 4                                      | 0.3 M           | 71 min        | 0.789           |
-| LoRA, rank 16                                     | 1.2 M           | 71 min        | 0.791           |
-| Only the decoder (the part that writes the notes) | 26 M            | 56 min        | 0.780           |
-| The whole model                                   | 47 M            | 91 min        | **0.809**       |
+The fast configuration uses 16-bit weights, batches of 64, only the singing channel, constrained decoding and silence
+skipping. Its COnP stays within 0.004 of the official configuration on every test set. Time and memory were measured on
+CSD English, and the one-pass times are averages of three runs.
 
-Training the whole model works best. But LoRA rank 4 gets most of the gain with 160 times fewer trained weights.
+\* Separate measurement, in which one official pass took 2.19 s. The time to join the two passes is not included.
 
-### Why do overlapping pieces help?
+### Comparison with other systems
 
-About one in four notes that start just before a cut goes missing, and training doesn't fix it:
+On ISMIR2014, the final system reaches 0.810 COnP, against 0.707 for the baseline, 0.573 for the best of three published
+systems and 0.524 for [Basic Pitch](https://github.com/spotify/basic-pitch). The published systems date from 2014 or
+earlier, and Basic Pitch is not specialized in singing. We did not test a recent singing model, so this is not a
+state-of-the-art claim.
 
-![Notes that start just before a cut are often missed](outputs/final/figures/26_missed_at_piece_borders.png)
+### More figures
 
-With overlapping pieces, this drops from 26.6% to **1.6%**. Over all test sets, the model misses 656 notes instead of
-1,050 (out of 31,220). It needs no extra training.
-
-### How fast is it?
-
-
-| Setting (RTX 5080) | Time per minute of audio | GPU memory | COnP on CSD English |
-| -------------------- | -------------------------- | ------------ | --------------------- |
-| Original           | 2.01 s                   | 1.5 GB     | 0.787               |
-| Fast               | **0.79 s**               | 6.9 GB     | 0.791               |
-
-Both rows use our fine-tuned model with one pass. Even two fast passes take less time than one original pass.
-
-### More plots (click to open)
+These figures show the models with one pass, so they do not include the final system.
 
 <details>
-<summary>Corrections per minute, before and after training</summary>
+<summary>All models on all test sets, with 95% confidence intervals</summary>
 
-This shows the effect of training alone, without overlapping pieces.
-
-![Corrections per minute of audio, before and after training](outputs/final/figures/27_edits_per_minute.png)
+![COnP of the models with confidence intervals](outputs/final/figures/24_quality_with_intervals.png)
 
 </details>
 
 <details>
-<summary>Comparison with other systems on the ISMIR2014 benchmark</summary>
-
-We scored all systems with the same script. The plot shows our model with one pass (0.780). With overlapping pieces it
-reaches 0.810. The three published systems are from 2014 or earlier, and Basic Pitch is made for any instrument, not
-only for the voice.
+<summary>Comparison on the ISMIR2014 benchmark</summary>
 
 ![Comparison on the ISMIR2014 benchmark](outputs/final/figures/25_ismir2014_benchmark.png)
 
 </details>
 
 <details>
-<summary>All models on all test sets</summary>
+<summary>Estimated corrections per minute</summary>
 
-One pass each, with 95% confidence intervals.
-
-![Scores of all models with confidence intervals](outputs/final/figures/24_quality_with_intervals.png)
+![Estimated corrections per minute of audio](outputs/final/figures/27_edits_per_minute.png)
 
 </details>
 
-### What didn't work
+### What did not help
 
-- **A training loss that forgives small timing errors:** better on flamenco, worse on two other test sets.
-- **Moving note starts to the nearest loud attack:** note starts got worse on five of the six test sets.
-- **Splitting or joining notes with rules:** every fix created new mistakes.
-- **Correcting the pitch with a pitch tracker:** it made flamenco a lot worse.
-- **Computing only the singing part of the output:** 1.3 to 1.5 times faster on a CPU, but no gain on a GPU.
+- **Gaussian loss:** compared with the normal loss, COnP is higher on TONAS (+0.019) but lower on CSD Korean (−0.015) and
+  ISMIR2014 (−0.022). All three differences are significant.
+- **Post-processing rules:** splitting, joining or moving notes creates about as many errors as it corrects. Deleting
+  very short notes helps, but by less than 0.005. Correcting pitches with a pitch tracker costs 0.032 on TONAS.
+- **Decoding only the singing channel:** about 1.4 times faster on a CPU, but no gain on the GPU.
+- **INT8 on a CPU:** hardly faster, but the model shrinks from 180 to 50 MB for a loss of 0.009 COnP.
 
-## 5. How it works
+## 4. How it works
 
 ```
-   recordings + labels                         YourMT3+ (original model)
-   (6 datasets)                                          │
+   recordings + labels                         YourMT3+ (baseline)
            │                                             │
            ▼                                             │
    one note format, split into                           │
    training / validation / test                          │
            │                                             │
-           ├── training songs ──► fine-tuning ◄──────────┤
+           ├── training set ───► fine-tuning ◄───────────┤
            │                           │                 │
            │                           ▼                 ▼
-           │                      our models      original model
+           │                   fine-tuned models      baseline
            │                           │                 │
            │                           ▼                 ▼
-           └── test songs ──────► transcribe ──► notes (MIDI)
-                                                         │
-                         two passes joined (our models)  │
-                                                         ▼
-                                       compare with the labels: scores,
-                                       error types, corrections per minute
+           └── test sets ───────► pass 1: normal segments
+                                  pass 2: segments shifted by 1.024 s
+                                           │
+                                           ▼
+                                  join the passes ──► MIDI ──► scores and error types
 ```
 
-- Every 2,000 training steps, we test the model on 16 N20EMv2 songs kept apart for this, and keep the best version. The
-  test sets are never used to choose a model.
-- For the overlapping pieces, the second pass moves all cuts by one second. For each note, we keep the version where its
-  start is far from a cut.
+- **Training** lasts 10,000 steps. Every 2,000 steps, the model is evaluated on 16 validation recordings from N20EMv2,
+  and the best checkpoint is kept. The test sets are never used to choose a checkpoint.
+- **Overlap:** a note comes from the first pass, unless it starts less than 0.512 s from a boundary of that pass. In that
+  case, it comes from the second pass. All models except `full_overlap` are evaluated with pass 1 only.
 
-## 6. Repository structure
+## 5. Repository structure
 
 ```
 GEN_AI_project/
-├── scripts/                        # The whole pipeline, numbered in order
-│   ├── 00_common.py                # Paths and small functions used everywhere
-│   ├── 01_setup_yourmt3.py         # Downloads the original model
-│   ├── 02_download_data.py         # Downloads the datasets
-│   ├── 03_make_splits.py           # Chooses training, validation and test songs
-│   ├── 04_prepare_labels.py        # Puts all labels in one note format
-│   ├── 05_transcribe.py            # Audio in, MIDI out
+├── scripts/                        # The pipeline, numbered in order
+│   ├── 00_common.py                # Paths and shared functions
+│   ├── 01_setup_yourmt3.py         # Downloads YourMT3+ and its weights
+│   ├── 02_download_data.py         # Downloads and checks the datasets
+│   ├── 03_make_splits.py           # Training, validation and test splits
+│   ├── 04_prepare_labels.py        # Converts all labels to one note format
+│   ├── 05_transcribe.py            # Audio to MIDI
 │   ├── 06_score.py                 # Compares the MIDI with the labels
 │   ├── 07_prepare_training_data.py # Converts the data for training
-│   ├── 08_train.py                 # Fine-tunes the model
-│   ├── 09_unmerged_lora.py         # Speed test for LoRA
-│   ├── 10_basic_pitch.py           # Runs Basic Pitch, to compare
+│   ├── 08_train.py                 # Fine-tuning
+│   ├── 09_unmerged_lora.py         # Speed test with separate LoRA weights
+│   ├── 10_basic_pitch.py           # Runs Basic Pitch for comparison
 │   ├── 11_statistics.py            # Confidence intervals and significance tests
-│   ├── 12_postprocess.py           # The correction rules that didn't help
+│   ├── 12_postprocess.py           # Post-processing rules
 │   ├── 13_overlap.py               # Joins the two passes
 │   └── tests/                      # Automatic tests
-├── tools/                          # Extra analyses
+├── tools/                          # Additional analyses, not needed for the main results
 ├── notebooks/                      # Figures with comments
-├── outputs/                        # Results of every model
-├── data/                           # Recordings and labels (not on GitHub)
-├── yourmt3/                        # Original and trained models (not on GitHub)
-└── requirements-lock.txt           # Exact package versions
+├── outputs/                        # MIDI files, scores and figures
+├── data/                           # Recordings and labels (created locally)
+├── yourmt3/                        # YourMT3+ code and all weights (created locally)
+├── requirements.txt                # Direct dependencies
+└── requirements-lock.txt           # Exact versions of our Windows environment
 ```
 
-- **`scripts/`** is the pipeline. Section 8 shows how to run it. The first line of each script says what it does.
-- **`tools/`** has the extra analyses, for example the errors next to a cut, the Korean results and the speed. You don't
-  need them to get the main results.
-- **`notebooks/`** has the figures of each stage with short comments: the original model (01), a first training test on
-  20 clips (02), the first speed tests (03), fine-tuning (04), the final results (05), and the speed study and benchmark
-  (06).
-- **`outputs/`** has one folder per model, with one folder per test set inside: the MIDI files in `midi/`, the scores in
-  `scores.csv` and the computing time in `timing.csv`. The final tables and figures are in `outputs/final/`.
-- **`data/`** has the recordings and their labels. It's not on GitHub because of the licences. Scripts 02 to 04 create it.
-- **`yourmt3/`** has the YourMT3+ code, the original model and our trained models. It's too large for GitHub. Scripts 01
-  and 08 create it.
+Each model has a folder `outputs/<model>/<test set>/` with the MIDI files in `midi/` and the scores in `scores.csv`.
 
-Where to look first:
+| Topic | Where to look |
+|---|---|
+| Baseline, pipeline check on 20 clips | notebooks [01](notebooks/01_baseline_figures.ipynb), [02](notebooks/02_overfit_test_figures.ipynb) |
+| Fine-tuning, all models together | notebooks [03](notebooks/03_fine_tuning_figures.ipynb), [05](notebooks/05_complete_results_together.ipynb) |
+| Speed and memory | notebook [04](notebooks/04_speed.ipynb) |
+| Confidence intervals, ISMIR2014 | notebook [06](notebooks/06_improvements.ipynb) |
+| Scores of the final system | [outputs/full_overlap](outputs/full_overlap) |
+| Errors at segment boundaries | [piece_borders_overlap.csv](outputs/error_analysis/piece_borders_overlap.csv) |
+| Loss of quality on Korean | [korean_forgetting.csv](outputs/error_analysis/korean_forgetting.csv) |
+| Examples of each error type | [outputs/error_analysis/examples](outputs/error_analysis/examples) |
+| Audio examples (one pass) | [outputs/audio_examples](outputs/audio_examples) |
 
+The notebooks are saved with their figures, so they can be read on GitHub without running anything.
 
-| Topic                          | File                                                                          |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| Main results, with all figures | [05_final_results.ipynb](notebooks/05_final_results.ipynb)                    |
-| Speed study and benchmark      | [06_improvements.ipynb](notebooks/06_improvements.ipynb)                      |
-| Overlapping pieces             | [piece_borders_overlap.csv](outputs/error_analysis/piece_borders_overlap.csv) |
-| Why Korean got worse           | [korean_forgetting.csv](outputs/error_analysis/korean_forgetting.csv)         |
-| Examples of each type of error | [examples](outputs/error_analysis/examples)                                   |
-| Sound examples                 | [audio_examples](outputs/audio_examples)                                      |
+## 6. Installation
 
-YourMT3+ gives us the model and its training code. Everything in `scripts/`, `tools/` and `notebooks/` is our own work.
-
-## 7. Installation
-
-You need Python 3.11, Git with git-lfs, ffmpeg and an NVIDIA GPU (12 GB of memory to train the whole model).
+Requirements: Python 3.11, Git with git-lfs, ffmpeg and an NVIDIA GPU. Training the whole model needs about 12 GB of GPU
+memory, LoRA about 9 GB.
 
 ```bash
+git lfs install      # once per computer
 git clone https://github.com/Erulan123/GEN_AI_project.git
 cd GEN_AI_project
 
+# Windows (Git Bash)
 py -3.11 -m venv .venv
-source .venv/Scripts/activate       # Windows, in Git Bash
-# python3.11 -m venv .venv && source .venv/bin/activate      # Linux
+source .venv/Scripts/activate
+
+# Linux
+# python3.11 -m venv .venv
+# source .venv/bin/activate
 
 python -m pip install torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
-python -m pip install -r requirements-lock.txt               # on Linux: requirements.txt
+python -m pip install -r requirements-lock.txt      # on Linux: requirements.txt
 ```
 
-To check the installation (about 15 seconds):
+Check the installation with the fast tests (about 15 seconds, no GPU or data needed):
 
 ```bash
 python -m pytest -m "not slow and not gpu and not data"
 ```
 
-## 8. Running the pipeline
+## 7. Reproducing the results
 
-Run everything from the repository root, with the virtual environment active.
+Run all commands from the repository root with the virtual environment active, in Git Bash or a Linux shell.
 
-**Get the model and the data** (about 14 GB):
+### Without a GPU or the datasets
+
+The transcriptions and scores are included. This command recomputes the confidence intervals and significance tests of
+the one-pass models in `outputs/final/`:
+
+```bash
+python scripts/11_statistics.py
+```
+
+### Full pipeline
+
+> The commands below overwrite our files in `outputs/`. Use `git diff` to compare your results with ours, and
+> `git restore outputs` to get ours back.
+
+**1. Model and data** (download of about 14 GB). CSD, N20EMv2 and ISMIR2014 are downloaded automatically. TONAS and
+Opencpop must be obtained from their authors and placed here before running the scripts:
+
+- TONAS: the folder `TONAS` in `data/raw/tonas/`
+- Opencpop: `opencpop_segments.zip` in `data/raw/opencpop/`, then `export OPENCPOP_PASSWORD=<password>` with the password
+  from the authors
 
 ```bash
 python scripts/01_setup_yourmt3.py
@@ -291,20 +300,12 @@ python scripts/03_make_splits.py
 python scripts/04_prepare_labels.py
 ```
 
-Two datasets need permission from their authors. The others download by themselves.
+Script 02 reports missing datasets as "not found" and continues. This is also expected for M4Singer, which we do not use.
 
-- **TONAS:** put the `TONAS` folder in `data/raw/tonas/`.
-- **Opencpop:** put `opencpop_segments.zip` in `data/raw/opencpop/`, then run
-  `OPENCPOP_PASSWORD=<password> python scripts/02_download_data.py --dataset opencpop` with the password from your
-  access email.
-
-If you don't have them, leave `tonas_test` and `opencpop_test` out of the list below, and give script 13 your test sets
-with `--test-sets`.
-
-**Test the original model:**
+**2. Baseline.** Remove `tonas_test` and `opencpop_test` from the list if you do not have these datasets.
 
 ```bash
-TESTS="n20emv2_test csd_test2 csd_test3 tonas_test opencpop_test ismir2014_test"
+TESTS="n20emv2_test csd_test2 csd_test3 ismir2014_test tonas_test opencpop_test"
 
 for t in $TESTS; do
   python scripts/05_transcribe.py --test-set $t
@@ -312,14 +313,16 @@ for t in $TESTS; do
 done
 ```
 
-**Train:**
+`csd_test2` is CSD English and `csd_test3` is CSD Korean.
+
+**3. Fine-tuning.** Our trained weights are not in this repository, so this step is needed for the next ones.
 
 ```bash
 python scripts/07_prepare_training_data.py
 python scripts/08_train.py --variant full      # or lora4, lora16, decoder, decoder_gauss
 ```
 
-**Transcribe twice, join and score:**
+**4. Final system:** two passes, then join and score.
 
 ```bash
 for t in $TESTS; do
@@ -327,48 +330,67 @@ for t in $TESTS; do
   python scripts/05_transcribe.py --test-set $t --checkpoint g8_full@best.ckpt --run-name full_shift --shift 1.024
 done
 
-python scripts/13_overlap.py
+python scripts/13_overlap.py --test-sets $TESTS
 
 for t in $TESTS; do
   python scripts/06_score.py --test-set $t --run full              # one pass
-  python scripts/06_score.py --test-set $t --run full_overlap      # two passes joined
+  python scripts/06_score.py --test-set $t --run full_overlap      # final system
 done
 ```
 
-**Fast setting:** add these options to script 05:
+For another variant, replace `full` in the checkpoint and run names, for example `g8_lora4@best.ckpt` and `lora4`.
+
+**5. Fast configuration** (one pass, the setting of the speed table):
 
 ```bash
---precision bf16 --batch-size 64 --singing-only --constrain --skip-silence 40
+python scripts/05_transcribe.py --test-set csd_test2 --checkpoint g8_full@best.ckpt --run-name decoding/full_fast \
+  --precision bf16 --batch-size 64 --singing-only --constrain --skip-silence 40
+python scripts/06_score.py --test-set csd_test2 --run decoding/full_fast
 ```
 
-The scores are saved in `outputs/<model>/<test set>/scores.csv`.
+**6. Basic Pitch** (optional) needs its own environment, because it depends on TensorFlow:
 
-## 9. Known limitations
+```bash
+py -3.11 -m venv .venv-basicpitch              # on Linux: python3.11, and bin/ instead of Scripts/ below
+.venv-basicpitch/Scripts/python.exe -m pip install basic-pitch==0.4.0
+python tools/run_experiments.py --group basic_pitch     # skips test sets that already have scores
+```
 
-- **Flamenco is still hard.** The model writes many fast, short notes as one long note.
-- **It got slightly worse at Korean.** We trained on English only, and the model now starts Korean notes about 10 ms too
-  early. Training only the decoder avoids this (0.830, against 0.826 for the original).
-- **Some "mistakes" are not the model's fault.** In about half of the wrong pitches, the singer was off the written note
-  and the model wrote what they really sang.
-- **We trained each model only once**, so small differences between them can be luck.
-- **We didn't test with real users.** The corrections per minute are counted from the errors.
-- **It isn't made for live use.** The second pass needs to hear what comes after a cut.
+Scores computed from the same MIDI files should be identical. A new training run gives slightly different weights and
+scores, and timings depend on the hardware.
 
-## 10. Credits and licences
+## 8. Limitations
 
-- **Model:** YourMT3+, by Chang, Benetos, Kirchhoff and Dixon (2024), Apache-2.0.
-- **Other tools:** [Basic Pitch](https://github.com/spotify/basic-pitch) to compare, and
-  [mir_eval](https://github.com/craffel/mir_eval) to score.
+- **Languages and styles:** the training data is only in English. Without overlap, the fully fine-tuned model is
+  significantly worse than the baseline on Korean (0.796 against 0.826), and there is no significant gain on Mandarin.
+  Flamenco remains difficult for all models.
+- **Small test sets:** N20EMv2 has two test songs and CSD English ten. Recordings of the same song are not independent,
+  so the *p*-values may be optimistic. We also found the boundary errors on the test sets, so the overlap method should
+  be confirmed on new data.
+- **Single training runs:** each variant was trained once, so small differences may be due to chance. LoRA also uses a
+  different optimizer and learning rate.
+- **Labels:** in 43 to 54% of the wrong pitches, depending on the test set, a pitch tracker agrees with the model and not
+  with the label. Some of these errors may come from singers who deviate from the written note.
+- **No user study:** we did not measure how long real corrections take.
+- **Scope:** the system expects one voice without accompaniment and does not run in real time.
+- **Missing result files:** the *p*-values of the final system, the fast + overlap runs, and the fast runs on test sets
+  other than CSD English come from additional experiments that are not included in this repository.
+
+## 9. Credits and licences
+
+- **Model and training code:** YourMT3+ by Chang, Benetos, Kirchhoff and Dixon (2024), Apache-2.0. The data preparation,
+  evaluation, error analysis, Gaussian loss, overlap method and decoding changes are our own work.
+- **Other tools:** [Basic Pitch](https://github.com/spotify/basic-pitch) for comparison and
+  [mir_eval](https://github.com/craffel/mir_eval) for scoring.
 - **Our code:** MIT, see [LICENSE](LICENSE). To cite it, see [CITATION.cff](CITATION.cff).
 - **Use of AI:** the code was written with help from Claude Code (Anthropic). The git history shows who changed what.
 
-The recordings are not in this repository, because several licences don't allow sharing them:
+The recordings are not in this repository, because several licences do not allow sharing them:
 
-
-| Dataset                                                         | Licence                    |
-| ----------------------------------------------------------------- | ---------------------------- |
-| [CSD](https://zenodo.org/record/4916302) (Choi et al. 2020)     | CC BY-NC-SA 4.0            |
-| [N20EMv2](https://zenodo.org/records/10814703) (Gu et al. 2024) | CC BY-SA 4.0               |
-| ISMIR2014 (Molina et al. 2014)                                  | CC BY-NC-ND 4.0            |
-| TONAS (Mora et al. 2010)                                        | non-commercial research    |
-| Opencpop (Wang et al. 2022)                                     | non-commercial, on request |
+| Dataset | Licence |
+|---|---|
+| [CSD](https://zenodo.org/records/4785016) (Choi et al. 2020) | CC BY-NC-SA 4.0 |
+| [N20EMv2](https://zenodo.org/records/10814703) (Gu et al. 2024) | CC BY-SA 4.0 |
+| ISMIR2014 (Molina et al. 2014) | CC BY-NC-ND 4.0 |
+| TONAS (Mora et al. 2010) | non-commercial research |
+| Opencpop (Wang et al. 2022) | non-commercial, on request |
